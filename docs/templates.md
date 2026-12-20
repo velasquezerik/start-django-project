@@ -25,4 +25,4 @@ To change how account pages look, edit the elements or layouts. Some files in `t
 
 With `ENV=dev` you can preview the error pages at `/error/403/`, `/error/404/`, `/error/429/` and `/error/500/`.
 
-The layout links to `img/favicon.png`, which you need to add to an app's `static/` folder.
+The layout links to `img/favicon.png`. The one in `apps/misc/static/img/` is a placeholder, so replace it with your own.

@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 {% load static %}
 {% load i18n %}
-<html lang="{{ LANGUAGE }}" data-bs-theme="auto">
+{% get_current_language as LANGUAGE_CODE %}
+<html lang="{{ LANGUAGE_CODE }}">
     <head>
         <meta charset="utf-8">
         <title>{% block head_title %}{% endblock %}</title>
