@@ -60,6 +60,11 @@ To run PostgreSQL, Redis and a Celery worker as well, follow the [Docker guide](
 3. Change the `image:` names in `docker-compose.yml`, so that projects don't overwrite each other's images.
 4. Change the brand name in `templates/base.html` and the home page in `templates/index.html`.
 5. Set a new `SECRET_KEY` in `.env`.
+6. Choose the license. The copy includes this template's `LICENSE`, so replace it with your project's own terms. If you don't own the template, keep its MIT notice for the code that came from it, for example in a `THIRD_PARTY_LICENSES` file.
+
+## License
+
+The template is released under the [MIT License](LICENSE).
 
 ## Everyday commands
 
