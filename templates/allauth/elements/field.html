@@ -3,9 +3,10 @@
     <div class="form-check mb-3">
         <input {% if attrs.required %}required{% endif %}
                name="{{ attrs.name }}"
-               class="form-check-input"
+               class="form-check-input{% if attrs.errors %} is-invalid{% endif %}"
                id="{{ attrs.id }}"
                {% if attrs.value is not None %}value="{{ attrs.value }}"{% endif %}
+               {% if attrs.checked %}checked{% endif %}
                {% if attrs.disabled %}disabled{% endif %}
                type="{{ attrs.type }}">
         <label class="form-check-label" for="{{ attrs.id }}">
@@ -18,6 +19,7 @@
                 {% endslot %}
             </div>
         {% endif %}
+        {% for error in attrs.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
     </div>
 {% elif attrs.type == "textarea" %}
     <div class="mb-3">
@@ -27,11 +29,38 @@
         </label>
         <textarea {% if attrs.required %}required{% endif %}
                   {% if attrs.rows %}rows="{{ attrs.rows }}"{% endif %}
-                  class="form-control"
+                  class="form-control{% if attrs.errors %} is-invalid{% endif %}"
                   name="{{ attrs.name }}"
                   {% if attrs.readonly %}readonly{% endif %}
                   id="{{ attrs.id }}"
                   {% if attrs.disabled %}disabled{% endif %}>{% slot value %}{% endslot %}</textarea>
+        {% if slots.help_text %}
+            <div class="form-text">
+                {% slot help_text %}
+                {% endslot %}
+            </div>
+        {% endif %}
+        {% for error in attrs.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+    </div>
+{% elif attrs.type == "select" %}
+    <div class="mb-3">
+        <label for="{{ attrs.id }}">
+            {% slot label %}
+            {% endslot %}
+        </label>
+        <select {% if attrs.required %}required{% endif %}
+                {% if attrs.multiple %}multiple{% endif %}
+                {% if attrs.disabled %}disabled{% endif %}
+                class="form-select{% if attrs.errors %} is-invalid{% endif %}"
+                name="{{ attrs.name }}"
+                id="{{ attrs.id }}">{% slot value %}{% endslot %}</select>
+        {% if slots.help_text %}
+            <div class="form-text">
+                {% slot help_text %}
+                {% endslot %}
+            </div>
+        {% endif %}
+        {% for error in attrs.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
     </div>
 {% elif attrs.type == "hidden" %}
     <input {% if attrs.required %}required{% endif %}
