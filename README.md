@@ -94,3 +94,4 @@ docs/        detailed guides
 - [Templates](docs/templates.md)
 - [Logging and Sentry](docs/logging-and-sentry.md)
 - [Deployment](docs/deployment.md)
+- [Roadmap](docs/roadmap.md): planned improvements
