@@ -31,9 +31,11 @@ LANGUAGES = [
 # Emails
 # -----------------------------------------------------------------------------
 DEFAULT_FROM_EMAIL = env('DEFAULT_FROM_EMAIL', default='no-reply@example.com')
-EMAIL_BACKEND = env(
-    'EMAIL_BACKEND',
-    default='django.core.mail.backends.smtp.EmailBackend')
+MAILERS = {
+    'default': {
+        'BACKEND': env('EMAIL_BACKEND', default='django.core.mail.backends.smtp.EmailBackend'),
+    },
+}
 
 # -----------------------------------------------------------------------------
 # Security and Users
@@ -140,7 +142,6 @@ STATIC_ROOT = env('STATIC_ROOT', default=root_path('static'))
 
 MEDIA_URL = env('MEDIA_URL', default='/media/')
 MEDIA_ROOT = env('MEDIA_ROOT', default=root_path('media'))
-ADMIN_MEDIA_PREFIX = STATIC_URL + 'admin/'
 
 # -----------------------------------------------------------------------------
 # Storage files
@@ -222,17 +223,15 @@ if USE_SENTRY:
 # -----------------------------------------------------------------------------
 # allauth settings
 # -----------------------------------------------------------------------------
-ACCOUNT_AUTHENTICATION_METHOD = env('ACCOUNT_AUTHENTICATION_METHOD', default='email')
+ACCOUNT_LOGIN_METHODS = set(env.list('ACCOUNT_LOGIN_METHODS', default=['email']))
+ACCOUNT_SIGNUP_FIELDS = env.list('ACCOUNT_SIGNUP_FIELDS', default=['email*', 'password1*', 'password2*'])
 ACCOUNT_CHANGE_EMAIL = env.bool('ACCOUNT_CHANGE_EMAIL', default=True)
-ACCOUNT_EMAIL_REQUIRED = env.bool('ACCOUNT_EMAIL_REQUIRED', default=True)
 ACCOUNT_USER_MODEL_USERNAME_FIELD = env('ACCOUNT_USER_MODEL_USERNAME_FIELD', default=None)
-ACCOUNT_USERNAME_REQUIRED = env.bool('ACCOUNT_USERNAME_REQUIRED', default=False)
 ACCOUNT_EMAIL_VERIFICATION = env('ACCOUNT_EMAIL_VERIFICATION', default='mandatory')
 SITE_ID = 1
 ACCOUNT_EMAIL_NOTIFICATIONS = env.bool('ACCOUNT_EMAIL_NOTIFICATIONS', default=True)
 ACCOUNT_LOGOUT_ON_GET = env.bool('ACCOUNT_LOGOUT_ON_GET', default=True)
 ACCOUNT_LOGOUT_ON_PASSWORD_CHANGE = env.bool('ACCOUNT_LOGOUT_ON_PASSWORD_CHANGE', default=True)
-ACCOUNT_SIGNUP_PASSWORD_ENTER_TWICE = env.bool('ACCOUNT_SIGNUP_PASSWORD_ENTER_TWICE', default=True)
 ACCOUNT_UNIQUE_EMAIL = env.bool('ACCOUNT_UNIQUE_EMAIL', default=True)
 ADMIN_LOGIN_USING_ALLAUTH = env.bool('ADMIN_LOGIN_USING_ALLAUTH', default=True)
 USERSESSIONS_TRACK_ACTIVITY = env.bool('USERSESSIONS_TRACK_ACTIVITY', default=True)

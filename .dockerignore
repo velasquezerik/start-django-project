@@ -1,0 +1,35 @@
+.git
+
+# Secrets
+.env
+.env.*
+gcpCredential.json
+**/*.pem
+**/*.key
+
+# Environments and caches
+.venv
+venv
+**/__pycache__
+**/*.py[cod]
+.pytest_cache
+.coverage
+.coverage.*
+htmlcov
+.mypy_cache
+.ruff_cache
+
+# Local data and logs
+**/*.sqlite3
+**/*.log
+**/celerybeat-schedule*
+logs/*
+media/*
+**/node_modules
+
+# Editors and operating system
+**/.DS_Store
+.idea
+.vscode
+**/*.swp
+.claude

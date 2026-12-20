@@ -1,19 +1,49 @@
-ifeq ($(wildcard /code),)
-PYTHON=PYTHONPATH=$$PYTHONPATH:../.. python3
+# Inside Docker the environment already exists; on the host, run through uv
+# and load .env if there is one.
+ifdef IN_DOCKER
+RUN =
 else
-PYTHON=python3
+RUN = uv run $(if $(wildcard .env),--env-file .env)
 endif
+MANAGE = $(RUN) python manage.py
 
-MANAGE_PY=$(PYTHON) manage.py
+.PHONY: install migrate makemigrations runserver prod-server celery test-celery shell createsuperuser static test lint isort
 
-.PHONY:
+install:
+	uv sync
+
 migrate:
-	$(MANAGE_PY) migrate
+	$(MANAGE) migrate
 
-.PHONY:
+makemigrations:
+	$(MANAGE) makemigrations
+
 runserver:
-	$(MANAGE_PY) runserver 0.0.0.0:8000
+	$(MANAGE) runserver 0.0.0.0:8000
 
-.PHONY:
+prod-server:
+	$(RUN) gunicorn conf.wsgi:application --bind 0.0.0.0:8000
+
 celery:
-	$(MANAGE_PY) celery_autoreload
+	$(MANAGE) celery_autoreload
+
+test-celery:
+	$(MANAGE) test_celery
+
+shell:
+	$(MANAGE) shell
+
+createsuperuser:
+	$(MANAGE) createsuperuser
+
+static:
+	$(MANAGE) collectstatic
+
+test:
+	uv run pytest
+
+lint:
+	uv run flake8
+
+isort:
+	uv run isort .
