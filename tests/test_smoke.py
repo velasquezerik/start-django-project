@@ -60,3 +60,13 @@ def test_celery_uses_django_settings(settings):
     assert celery_app.conf.broker_url == settings.CELERY_BROKER_URL
     assert task_dummy.app is celery_app
     assert task_dummy.apply(args=(1, 2)).successful()
+
+
+def test_logout_needs_a_post(client, superuser):
+    client.force_login(superuser)
+
+    assert client.get('/accounts/logout/').status_code == 200
+    assert '_auth_user_id' in client.session
+
+    assert client.post('/accounts/logout/').status_code == 302
+    assert '_auth_user_id' not in client.session

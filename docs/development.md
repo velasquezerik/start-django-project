@@ -35,13 +35,13 @@ uv run pytest tests/test_smoke.py::test_public_pages   # one test
 uv run pytest -k signup                                # by name
 ```
 
-Tests are configured in `pyproject.toml` and are collected from `apps/` and `tests/`. `make test` does not load `.env`, so they use the default settings and SQLite.
+Tests are configured in `pyproject.toml` and are collected from `apps/` and `tests/`. `make test` does not load `.env`, so they use the default settings and SQLite. `conf/settings_test.py` sets `ENV=test`.
 
 ## Adding an app
 
 ```bash
 mkdir apps/blog
-uv run python manage.py startapp blog apps/blog
+uv run --env-file .env python manage.py startapp blog apps/blog
 ```
 
 Then set `name = 'apps.blog'` in `apps/blog/apps.py`, add `'apps.blog'` to `INSTALLED_APPS` and include its URLs in `conf/urls.py`.

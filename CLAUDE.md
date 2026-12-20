@@ -34,7 +34,7 @@ make isort
 docker compose up                    # web (:8000), worker, redis
 ```
 
-`make` targets that run Django load `.env`; `make test` does not, so tests use the settings defaults (SQLite).
+`make` targets that run Django load `.env`; `make test` does not, so tests use the settings defaults (SQLite), with `ENV=test` set by `conf/settings_test.py`.
 
 The `celery_autoreload` command restarts the worker by running `kill -9` on every process matching `bin/celery`, including workers from other projects when run on the host.
 
@@ -43,7 +43,7 @@ Dependencies live in `pyproject.toml` and `uv.lock`. The Docker environment is a
 ## Configuration
 
 - All settings live in `conf/settings.py` and are read from environment variables through `django-environ`. New settings should follow that pattern and be documented in `docs/configuration.md`. `README.md` is the overview and quick start; per-topic guides are in `docs/`.
-- The settings file does not read `.env` itself. It is loaded by the `make` targets or by Compose's `env_file`, so a bare `python manage.py` sees only the shell environment and falls back to defaults (`ENV=prod`, `DEBUG` off, SQLite).
+- The settings file does not read `.env` itself. It is loaded by the `make` targets or by Compose's `env_file`, so a bare `python manage.py` sees only the shell environment and falls back to defaults (`ENV=prod`, `DEBUG` off, SQLite), and `prod` refuses to start without `SECRET_KEY` and `ALLOWED_HOSTS`.
 - Docker loads `.env` and then `.env.docker`, which overrides `DATABASE_URL` to reach PostgreSQL on the host machine. There is no database service in Compose.
 - `ENV` (`dev`, `test`, `qa`, `prod`) adds `django_extensions` and the `/error/<code>/` preview routes in `dev`.
 - pytest is configured in `pyproject.toml`; flake8 and isort in `setup.cfg`.
