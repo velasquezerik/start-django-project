@@ -27,10 +27,16 @@ cd my-project
 uv sync
 ```
 
-Create a file called `.env`:
+Create your `.env` from the example:
+
+```bash
+cp .env.example .env
+```
+
+It contains:
 
 ```text
-ENV=dev
+DJANGO_SETTINGS_MODULE=conf.settings.local
 DEBUG=on
 SECRET_KEY=change-me-to-a-long-random-string
 ALLOWED_HOSTS=localhost,127.0.0.1
@@ -48,7 +54,7 @@ make runserver
 
 Open <http://127.0.0.1:8000>. The admin is at <http://127.0.0.1:8000/admin/>.
 
-`ACCOUNT_EMAIL_VERIFICATION=none` lets you sign in locally without confirming your address. Remove it to try [email verification](docs/users-and-admin.md#email-verification), which is mandatory by default. With `ENV=dev`, emails are printed in the server output.
+`ACCOUNT_EMAIL_VERIFICATION=none` lets you sign in locally without confirming your address. Remove it to try [email verification](docs/users-and-admin.md#email-verification), which is mandatory by default. With the local settings, emails are printed in the server output.
 
 To run PostgreSQL, Redis and a Celery worker as well, follow the [Docker guide](docs/docker.md).
 

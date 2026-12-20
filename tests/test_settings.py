@@ -2,6 +2,7 @@ import json
 import os
 import subprocess
 import sys
+from pathlib import Path
 
 import pytest
 from django.conf import settings
@@ -12,7 +13,11 @@ SMTP = 'django.core.mail.backends.smtp.EmailBackend'
 
 
 # Variables of the current shell that would change what is being tested
-ISOLATED = ('ENV', 'SECRET_KEY', 'ALLOWED_HOSTS', 'EMAIL_', 'SECURE_', 'SESSION_COOKIE_', 'CSRF_', 'USE_X_')
+ISOLATED = (
+    'DJANGO_SETTINGS_MODULE', 'DEBUG', 'ENV', 'SECRET_KEY', 'ALLOWED_HOSTS', 'EMAIL_', 'SECURE_', 'SESSION_COOKIE_',
+    'CSRF_', 'USE_X_',
+)
+DEPLOYED = ['development', 'production']
 REQUIRED = {'SECRET_KEY': 'a-secret-key', 'ALLOWED_HOSTS': 'example.com'}
 SECURITY_SETTINGS = (
     'SECURE_SSL_REDIRECT', 'SESSION_COOKIE_SECURE', 'CSRF_COOKIE_SECURE', 'SECURE_HSTS_SECONDS',
@@ -20,37 +25,37 @@ SECURITY_SETTINGS = (
 )
 
 
-def run_settings(expression, **variables):
-    """Evaluate `expression` on the settings in a new process with these variables."""
-    code = f'import json; from conf import settings; print(json.dumps({expression}))'
+def run_settings(expression, module, **variables):
+    """Evaluate `expression` on a settings module in a new process with these variables."""
+    code = f'import json; from conf.settings import {module} as settings; print(json.dumps({expression}))'
     environ = {name: value for name, value in os.environ.items() if not name.startswith(ISOLATED)}
     return subprocess.run(
         [sys.executable, '-c', code], cwd=settings.BASE_DIR, env=environ | variables, capture_output=True, text=True,
     )
 
 
-def load_settings(expression, **variables):
-    process = run_settings(expression, **variables)
+def load_settings(expression, module, **variables):
+    process = run_settings(expression, module, **variables)
     assert process.returncode == 0, process.stderr
     return json.loads(process.stdout)
 
 
-def load_mailer(**variables):
-    return load_settings('settings.MAILERS["default"]', **variables)
+def load_mailer(module, **variables):
+    return load_settings('settings.MAILERS["default"]', module, **variables)
 
 
-def load_security(**variables):
+def load_security(module, **variables):
     names = SECURITY_SETTINGS + ('SECURE_PROXY_SSL_HEADER',)
-    return load_settings(f'{{name: getattr(settings, name, None) for name in {names!r}}}', **variables)
+    return load_settings(f'{{name: getattr(settings, name, None) for name in {names!r}}}', module, **variables)
 
 
-def test_dev_prints_email_to_the_console():
-    assert load_mailer(ENV='dev') == {'BACKEND': CONSOLE}
+def test_local_prints_email_to_the_console():
+    assert load_mailer('local') == {'BACKEND': CONSOLE}
 
 
-@pytest.mark.parametrize('env', ['test', 'qa', 'prod'])
-def test_other_environments_use_smtp(env):
-    mailer = load_mailer(ENV=env, **REQUIRED)
+@pytest.mark.parametrize('module', ['test', *DEPLOYED])
+def test_other_environments_use_smtp(module):
+    mailer = load_mailer(module, **REQUIRED)
 
     assert mailer['BACKEND'] == SMTP
     assert (mailer['OPTIONS']['host'], mailer['OPTIONS']['port']) == ('localhost', 25)
@@ -59,7 +64,7 @@ def test_other_environments_use_smtp(env):
 
 def test_smtp_server_comes_from_the_environment():
     mailer = load_mailer(
-        ENV='dev', EMAIL_BACKEND=SMTP, EMAIL_HOST='smtp.example.com', EMAIL_PORT='587',
+        'local', EMAIL_BACKEND=SMTP, EMAIL_HOST='smtp.example.com', EMAIL_PORT='587',
         EMAIL_HOST_USER='user', EMAIL_HOST_PASSWORD='secret', EMAIL_USE_TLS='on',
     )
 
@@ -68,33 +73,48 @@ def test_smtp_server_comes_from_the_environment():
     }
 
 
-@pytest.mark.parametrize('env', ['prod', 'qa'])
+@pytest.mark.parametrize('module', DEPLOYED)
 @pytest.mark.parametrize('name', ['SECRET_KEY', 'ALLOWED_HOSTS'])
 @pytest.mark.parametrize('value', [None, ''])
-def test_deployed_environments_require_variables(env, name, value):
-    variables = REQUIRED | {'ENV': env, name: value}
-    process = run_settings('None', **{key: val for key, val in variables.items() if val is not None})
+def test_deployed_environments_require_variables(module, name, value):
+    variables = REQUIRED | {name: value}
+    process = run_settings('None', module, **{key: val for key, val in variables.items() if val is not None})
 
     assert process.returncode != 0
-    assert f'ImproperlyConfigured: Set {name}, required when ENV={env}' in process.stderr
+    assert f'ImproperlyConfigured: Set {name}, required on a deployed server' in process.stderr
 
 
-def test_environment_defaults_to_prod():
-    process = run_settings('None')
+@pytest.mark.parametrize('path', ['manage.py', 'conf/wsgi.py', 'conf/celery.py'])
+def test_settings_default_to_production(path):
+    source = (Path(settings.BASE_DIR) / path).read_text()
 
-    assert 'Set SECRET_KEY and ALLOWED_HOSTS, required when ENV=prod' in process.stderr
+    assert "setdefault('DJANGO_SETTINGS_MODULE', 'conf.settings.production')" in source
 
 
-@pytest.mark.parametrize('env', ['dev', 'test'])
-def test_local_environments_need_no_variables_or_https(env):
-    security = load_security(ENV=env)
+@pytest.mark.parametrize('module', ['local', 'test', *DEPLOYED])
+def test_environment_label(module):
+    assert load_settings('settings.ENV', module, **REQUIRED) == module
+    assert load_settings('settings.ENV', module, ENV='qa', **REQUIRED) == 'qa'
+
+
+@pytest.mark.parametrize('module', ['local', 'test', 'development', 'production'])
+def test_debugging_extras(module):
+    expression = '["django_extensions" in settings.INSTALLED_APPS, settings.ERROR_PAGE_PREVIEWS, settings.DEBUG]'
+    extras = module in ('local', 'development')
+
+    assert load_settings(expression, module, **REQUIRED) == [extras, extras, False]
+
+
+@pytest.mark.parametrize('module', ['local', 'test'])
+def test_local_environments_need_no_variables_or_https(module):
+    security = load_security(module)
 
     assert not any(security.values())
 
 
-@pytest.mark.parametrize('env', ['prod', 'qa'])
-def test_deployed_environments_use_https(env):
-    assert load_security(ENV=env, **REQUIRED) == {
+@pytest.mark.parametrize('module', DEPLOYED)
+def test_deployed_environments_use_https(module):
+    assert load_security(module, **REQUIRED) == {
         'SECURE_SSL_REDIRECT': True,
         'SESSION_COOKIE_SECURE': True,
         'CSRF_COOKIE_SECURE': True,
@@ -107,7 +127,7 @@ def test_deployed_environments_use_https(env):
 
 def test_https_settings_come_from_the_environment():
     security = load_security(
-        ENV='prod', SECURE_SSL_REDIRECT='off', SESSION_COOKIE_SECURE='off', CSRF_COOKIE_SECURE='off',
+        'production', SECURE_SSL_REDIRECT='off', SESSION_COOKIE_SECURE='off', CSRF_COOKIE_SECURE='off',
         SECURE_HSTS_SECONDS='31536000', SECURE_HSTS_INCLUDE_SUBDOMAINS='on', SECURE_HSTS_PRELOAD='on',
         USE_X_FORWARDED_PROTO='on', **REQUIRED,
     )
@@ -124,4 +144,4 @@ def test_https_settings_come_from_the_environment():
 
 
 def test_logout_on_get_is_off_by_default():
-    assert load_settings('settings.ACCOUNT_LOGOUT_ON_GET', ENV='dev') is False
+    assert load_settings('settings.ACCOUNT_LOGOUT_ON_GET', 'local') is False

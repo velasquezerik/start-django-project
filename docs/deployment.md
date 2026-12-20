@@ -4,7 +4,7 @@
 
 Before deploying a project:
 
-- Set `ENV=prod`, `DEBUG=off`, a new `SECRET_KEY`, `ALLOWED_HOSTS` and `CSRF_TRUSTED_ORIGINS`. The app does not start without the secret key and the hosts.
+- Set `DJANGO_SETTINGS_MODULE=conf.settings.production` (the default), `DEBUG=off`, a new `SECRET_KEY`, `ALLOWED_HOSTS` and `CSRF_TRUSTED_ORIGINS`. The app does not start without the secret key and the hosts. See [Settings modules](configuration.md#settings-modules).
 - Run Gunicorn (`make prod-server`) instead of `runserver`. Compose still runs the development server.
 - Run the worker with `make prod-celery`. Compose still runs the autoreloading one.
 - Serve static and media files. With `DEBUG=off` Django does not, so use Google Cloud Storage or a web server in front. `nginx/default.conf` is a starting point, but Compose does not run it and its paths do not match the image.

@@ -18,9 +18,9 @@ It does not include a database. The containers connect to a PostgreSQL server th
    docker run -d --name dev-postgres -e POSTGRES_PASSWORD=postgres -p 5432:5432 -v dev-postgres:/var/lib/postgresql/data postgres:17
    ```
 
-2. Create `.env` as shown in the [quick start](../README.md#quick-start), with two changes: remove `CELERY_TASK_ALWAYS_EAGER`, so that tasks go to the worker, and use `ALLOWED_HOSTS=web,localhost,127.0.0.1`.
+2. Copy `.env.example` to `.env`, as in the [quick start](../README.md#quick-start), with two changes: remove `CELERY_TASK_ALWAYS_EAGER`, so that tasks go to the worker, and use `ALLOWED_HOSTS=web,localhost,127.0.0.1`.
 
-3. Create `.env.docker`, which both services require:
+3. Create `.env.docker`, which both services require, with `cp .env.docker.example .env.docker`. It contains:
 
    ```text
    DATABASE_URL=postgres://postgres:postgres@host.docker.internal:5432/postgres

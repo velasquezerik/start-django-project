@@ -32,6 +32,7 @@ dev = [
 package = false
 
 [tool.pytest.ini_options]
-DJANGO_SETTINGS_MODULE = "conf.settings_test"
+# --ds wins over DJANGO_SETTINGS_MODULE in the environment, as set in Docker
+addopts = "--ds=conf.settings.test"
 python_files = ["tests.py", "test_*.py", "*_tests.py"]
 testpaths = ["apps", "tests"]
