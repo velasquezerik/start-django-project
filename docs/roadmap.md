@@ -41,6 +41,7 @@ The findings come from reading the code (December 2026). The tests were not run 
 | `test_celery_uses_django_settings` | Celery reads Django's settings and the sample task runs |
 | `tests/test_admin.py` | Creating and editing users in the admin, roles and email changes |
 | `tests/test_settings.py` | Email backend, SMTP options, required variables and HTTPS defaults for each environment |
+| `tests/test_celery_autoreload.py` | Reloading stops only the worker it started |
 | `test_logout_needs_a_post` | Following a link does not sign the user out |
 | `tests/test_email.py` | Development emails keep links unbroken |
 | `apps/misc/tests.py` | Placeholder that tests nothing about the project |
@@ -93,7 +94,7 @@ Run them with `make test`. See [Development](development.md#tests) for running a
 - [ ] **PROD-4 (P2)** Add a health check endpoint.
 - [ ] **PROD-5 (P2)** Log to the console in production, and make file logging optional.
 - [ ] **PROD-6 (P2)** Sentry: configure release, sample rate and personal data, and include Celery.
-- [ ] **PROD-7 (P1)** Replace `celery_autoreload`, which kills every `bin/celery` process on the machine. Give production a plain worker command.
+- [x] **PROD-7 (P1)** Replace `celery_autoreload`, which kills every `bin/celery` process on the machine. Give production a plain worker command.
 - [ ] **PROD-8 (P3)** Celery: result backend, time limits, retries and scheduled tasks with Celery Beat.
 
 ## Templates and HTMX
@@ -137,7 +138,7 @@ Audit against [The Twelve-Factor App](https://12factor.net/), from reading the c
 | VI. Processes | Partly met | Sessions are in the database, but uploads and logs go to local disk and rate limits to process memory | STOR-1, STOR-2, SEC-3, PROD-5 |
 | VII. Port binding | Mostly met | Gunicorn serves HTTP itself, but the port is fixed at 8000 | FAC-5 |
 | VIII. Concurrency | Partly met | Web and worker are separate, but their process counts cannot be configured | FAC-6, PROD-2 |
-| IX. Disposability | Not met | The worker is restarted with `kill -9`, and tasks have no policy for interruption | PROD-7, FAC-7, FAC-8 |
+| IX. Disposability | Not met | Tasks have no policy for interruption | FAC-7, FAC-8 |
 | X. Dev/prod parity | Partly met | SQLite can stand in for PostgreSQL, tasks can run without a broker, and image versions float | FAC-9, PROD-2, DX-1 |
 | XI. Logs | Not met | The app writes and rotates its own log file | PROD-5 |
 | XII. Admin processes | Mostly met | Management commands use the same code and settings, but migrations run as part of starting the web server | FAC-4 |

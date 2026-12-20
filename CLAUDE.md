@@ -25,7 +25,7 @@ This repository is meant to be the foundation for all of the owner's Django web 
 
 ```bash
 uv sync                              # install dependencies into .venv
-make runserver                       # also: migrate, makemigrations, celery, test-celery, shell
+make runserver                       # also: migrate, makemigrations, celery, prod-celery, test-celery, shell
 make test                            # pytest
 uv run pytest tests/test_smoke.py::test_public_pages   # single test (or -k <expr>)
 make lint                            # flake8, max line length 120
@@ -36,7 +36,7 @@ docker compose up                    # web (:8000), worker, redis
 
 `make` targets that run Django load `.env`; `make test` does not, so tests use the settings defaults (SQLite), with `ENV=test` set by `conf/settings_test.py`.
 
-The `celery_autoreload` command restarts the worker by running `kill -9` on every process matching `bin/celery`, including workers from other projects when run on the host.
+`make celery` runs `celery_autoreload`, for development only. `make prod-celery` runs a plain worker.
 
 Dependencies live in `pyproject.toml` and `uv.lock`. The Docker environment is at `/home/user/venv`, so rebuild the image after changing them. PostgreSQL must be 15 or newer.
 

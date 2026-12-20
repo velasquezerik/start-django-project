@@ -32,4 +32,6 @@ CELERY_TASK_ALWAYS_EAGER=off
 
 `make test-celery` queues the sample task in `apps/misc/tasks.py`.
 
-> `make celery` restarts the worker on code changes by killing every process that matches `bin/celery`, including workers of other projects on your machine.
+`make celery` is for development: it restarts its own worker when the code changes, giving running tasks 10 seconds to finish.
+
+**In production:** run `make prod-celery`, a plain worker without autoreload.

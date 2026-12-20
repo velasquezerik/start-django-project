@@ -20,6 +20,7 @@ Then create `.env` as shown in the [quick start](../README.md#quick-start).
 | `make createsuperuser` | Create an administrator |
 | `make shell` | Django shell |
 | `make celery` | Celery worker with autoreload |
+| `make prod-celery` | Celery worker without autoreload |
 | `make test-celery` | Queue the sample task |
 | `make static` | Collect static files |
 | `make test` | Tests |

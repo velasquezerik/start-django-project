@@ -7,7 +7,7 @@ RUN = uv run $(if $(wildcard .env),--env-file .env)
 endif
 MANAGE = $(RUN) python manage.py
 
-.PHONY: install migrate makemigrations runserver prod-server celery test-celery shell createsuperuser static test lint isort
+.PHONY: install migrate makemigrations runserver prod-server celery prod-celery test-celery shell createsuperuser static test lint isort
 
 install:
 	uv sync
@@ -26,6 +26,9 @@ prod-server:
 
 celery:
 	$(MANAGE) celery_autoreload
+
+prod-celery:
+	$(RUN) celery -A conf worker -l info
 
 test-celery:
 	$(MANAGE) test_celery
