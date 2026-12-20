@@ -40,7 +40,8 @@ The findings come from reading the code (December 2026). The tests were not run 
 | `test_admin_login_goes_through_allauth` | Admin login redirects to allauth |
 | `test_celery_uses_django_settings` | Celery reads Django's settings and the sample task runs |
 | `tests/test_admin.py` | Creating and editing users in the admin, roles and email changes |
-| `tests/test_settings.py` | Email backend and SMTP options for each environment |
+| `tests/test_settings.py` | Email backend, SMTP options, required variables and HTTPS defaults for each environment |
+| `test_logout_needs_a_post` | Following a link does not sign the user out |
 | `tests/test_email.py` | Development emails keep links unbroken |
 | `apps/misc/tests.py` | Placeholder that tests nothing about the project |
 
@@ -61,7 +62,7 @@ Run them with `make test`. See [Development](development.md#tests) for running a
 ## Settings and environment variables
 
 - [ ] **CONF-1 (P2)** Split `conf/settings.py` into `conf/settings/base.py`, `local.py`, `development.py`, `test.py` and `production.py`, selected with `DJANGO_SETTINGS_MODULE`. Decide what `local` (your machine) and `development` (a shared server) mean, and what replaces `ENV` and `qa`. Update `manage.py`, `wsgi.py`, `celery.py`, pytest and Compose.
-- [ ] **CONF-2 (P1)** In production, require `SECRET_KEY` and `ALLOWED_HOSTS`. Today a built-in secret key is used if none is set.
+- [x] **CONF-2 (P1)** In production, require `SECRET_KEY` and `ALLOWED_HOSTS`. Today a built-in secret key is used if none is set.
 - [ ] **CONF-3 (P2)** Add `.env.example` and `.env.docker.example` (Git already allows the first; the second needs an exception in `.gitignore`).
 - [ ] **CONF-4 (P2)** Remove outdated variables from your local `.env`, such as `USE_L10N`, `SITE_ID`, `ACCOUNT_AUTHENTICATION_METHOD` and `ACCOUNT_USERNAME_REQUIRED`. The settings do not read them.
 - [x] **CONF-5 (P2)** Add email server variables (host, port, user, password, TLS) under `MAILERS`.
@@ -79,8 +80,8 @@ Run them with `make test`. See [Development](development.md#tests) for running a
 
 ## Security
 
-- [ ] **SEC-1 (P1)** Add production settings for HTTPS redirect, secure cookies, HSTS and the proxy SSL header. Check with `manage.py check --deploy`.
-- [ ] **SEC-2 (P1)** Turn `ACCOUNT_LOGOUT_ON_GET` off by default, so another site cannot sign users out with a link.
+- [x] **SEC-1 (P1)** Add production settings for HTTPS redirect, secure cookies, HSTS and the proxy SSL header. Check with `manage.py check --deploy`.
+- [x] **SEC-2 (P1)** Turn `ACCOUNT_LOGOUT_ON_GET` off by default, so another site cannot sign users out with a link.
 - [ ] **SEC-3 (P2)** Use Redis as the Django cache. allauth's rate limits rely on the cache, which is currently separate in each process.
 - [ ] **SEC-4 (P3)** Offer two-factor authentication (`allauth.mfa`), at least for staff.
 
@@ -130,7 +131,7 @@ Audit against [The Twelve-Factor App](https://12factor.net/), from reading the c
 | --- | --- | --- | --- |
 | I. Codebase | Met | Each project started from the template needs its own repository, as the README says | None |
 | II. Dependencies | Mostly met | Declared and locked with uv. The host also needs `make`, and the image installs system packages nothing uses | FAC-1, PROD-1, DX-4 |
-| III. Config | Partly met | Secret key in the code, credentials read from a file, behaviour grouped by `ENV` | CONF-2, CONF-3, STOR-4, FAC-2 |
+| III. Config | Partly met | Credentials read from a file, behaviour grouped by `ENV` | CONF-3, STOR-4, FAC-2 |
 | IV. Backing services | Mostly met | Database, broker, email and Sentry come from variables. There is no cache service, and storage cannot be swapped by configuration | SEC-3, STOR-1, STOR-2 |
 | V. Build, release, run | Not met | No production build, release step or release ID. Containers run the mounted source | PROD-1, FAC-3, FAC-4 |
 | VI. Processes | Partly met | Sessions are in the database, but uploads and logs go to local disk and rate limits to process memory | STOR-1, STOR-2, SEC-3, PROD-5 |

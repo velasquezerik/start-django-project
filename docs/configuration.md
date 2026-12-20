@@ -16,10 +16,10 @@ Both files are ignored by Git. Booleans accept `on` and `off`; lists are comma-s
 
 | Name | Default | Description |
 | --- | --- | --- |
-| `ENV` | `prod` | `dev`, `test`, `qa` or `prod`. `dev` adds django-extensions and the error page previews |
+| `ENV` | `prod` | `dev`, `test`, `qa` or `prod`. `dev` adds django-extensions and the error page previews. `qa` and `prod` are deployed environments, with stricter defaults |
 | `DEBUG` | `off` | Django debug mode |
-| `SECRET_KEY` | insecure built-in value | Signing key. **Always set your own** |
-| `ALLOWED_HOSTS` | empty | Host names the site may serve |
+| `SECRET_KEY` | insecure value in `dev` and `test` | Signing key. **Required in `qa` and `prod`** |
+| `ALLOWED_HOSTS` | empty | Host names the site may serve. **Required in `qa` and `prod`** |
 | `CSRF_TRUSTED_ORIGINS` | empty | Origins trusted for form posts, with scheme |
 | `DATABASE_URL` | `sqlite:///db.sqlite3` | See [Database](database.md) |
 | `DEFAULT_AUTO_FIELD` | `django.db.models.BigAutoField` | Primary key type |
@@ -36,6 +36,21 @@ Both files are ignored by Git. Booleans accept `on` and `off`; lists are comma-s
 | `LOGIN_REDIRECT_URL` | `/` | Where to go after signing in |
 | `ROOT_URLCONF` | `conf.urls` | URL module |
 | `WSGI_APPLICATION` | `conf.wsgi.application` | WSGI application |
+
+### HTTPS
+
+| Name | Default in `qa` and `prod` | Description |
+| --- | --- | --- |
+| `SECURE_SSL_REDIRECT` | `on` | Redirect HTTP to HTTPS |
+| `SESSION_COOKIE_SECURE` / `CSRF_COOKIE_SECURE` | `on` | Send these cookies only over HTTPS |
+| `SECURE_HSTS_SECONDS` | `3600` | How long browsers insist on HTTPS. Raise it, for example to `31536000`, once HTTPS works |
+| `SECURE_HSTS_INCLUDE_SUBDOMAINS` | `off` | Apply HSTS to all subdomains |
+| `SECURE_HSTS_PRELOAD` | `off` | Allow the domain in browser preload lists |
+| `USE_X_FORWARDED_PROTO` | `off` | Trust the proxy's `X-Forwarded-Proto` header |
+
+In `dev` and `test` all of these are off (`SECURE_HSTS_SECONDS` is `0`).
+
+If a proxy or load balancer handles HTTPS and forwards plain HTTP, set `USE_X_FORWARDED_PROTO=on`, or every request is redirected forever. Do so only if the proxy always sets or removes that header, because clients can send it too.
 
 ### Email
 
@@ -77,7 +92,7 @@ If `EMAIL_BACKEND` is set, it wins over the default for the environment. With SM
 | `ACCOUNT_CHANGE_EMAIL` | `on` | One address per user, replaced once the new one is verified |
 | `ACCOUNT_UNIQUE_EMAIL` | `on` | One account per address |
 | `ACCOUNT_EMAIL_NOTIFICATIONS` | `on` | Email users about security changes |
-| `ACCOUNT_LOGOUT_ON_GET` | `on` | Sign out without a confirmation page |
+| `ACCOUNT_LOGOUT_ON_GET` | `off` | Sign out without a confirmation page. Leave off, so other sites cannot sign users out |
 | `ACCOUNT_LOGOUT_ON_PASSWORD_CHANGE` | `on` | Sign out after a password change |
 | `ACCOUNT_USER_MODEL_USERNAME_FIELD` | none | Username field of the user model |
 | `ADMIN_LOGIN_USING_ALLAUTH` | `on` | Use the allauth login for the admin |

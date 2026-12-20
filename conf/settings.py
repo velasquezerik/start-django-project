@@ -1,6 +1,7 @@
 import os
 
 import environ
+from django.core.exceptions import ImproperlyConfigured
 
 env = environ.Env()
 root_path = environ.Path(__file__) - 2
@@ -10,6 +11,8 @@ root_path = environ.Path(__file__) - 2
 # -----------------------------------------------------------------------------
 ENV = env('ENV', default='prod')
 assert ENV in ['dev', 'test', 'prod', 'qa']
+# Environments that serve real users, with stricter defaults
+DEPLOYED = ENV in ['prod', 'qa']
 DEBUG = env.bool('DEBUG', default=False)
 BASE_DIR = root_path()
 ROOT_URLCONF = env('ROOT_URLCONF', default='conf.urls')
@@ -53,9 +56,25 @@ if MAILERS['default']['BACKEND'] == SMTP_BACKEND:
 # -----------------------------------------------------------------------------
 # Security and Users
 # -----------------------------------------------------------------------------
-SECRET_KEY = env('SECRET_KEY', default='bvta)#d1zny^e7fi+aezp2u(9+**y)r_*)=+brcyihhiy(gek_')
+SECRET_KEY = env('SECRET_KEY', default='' if DEPLOYED else 'insecure-key-for-development-only')
 ALLOWED_HOSTS = env.list('ALLOWED_HOSTS', default=[])
+if DEPLOYED:
+    missing = [name for name, value in [('SECRET_KEY', SECRET_KEY), ('ALLOWED_HOSTS', ALLOWED_HOSTS)] if not value]
+    if missing:
+        raise ImproperlyConfigured(f'Set {" and ".join(missing)}, required when ENV={ENV}')
 CSRF_TRUSTED_ORIGINS = env.list('CSRF_TRUSTED_ORIGINS', default=[])
+
+# HTTPS
+SECURE_SSL_REDIRECT = env.bool('SECURE_SSL_REDIRECT', default=DEPLOYED)
+SESSION_COOKIE_SECURE = env.bool('SESSION_COOKIE_SECURE', default=DEPLOYED)
+CSRF_COOKIE_SECURE = env.bool('CSRF_COOKIE_SECURE', default=DEPLOYED)
+# Browsers remember HSTS, so start low and raise it once HTTPS works
+SECURE_HSTS_SECONDS = env.int('SECURE_HSTS_SECONDS', default=3600 if DEPLOYED else 0)
+SECURE_HSTS_INCLUDE_SUBDOMAINS = env.bool('SECURE_HSTS_INCLUDE_SUBDOMAINS', default=False)
+SECURE_HSTS_PRELOAD = env.bool('SECURE_HSTS_PRELOAD', default=False)
+# Only safe behind a proxy that always sets or removes X-Forwarded-Proto
+if env.bool('USE_X_FORWARDED_PROTO', default=False):
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 AUTH_USER_MODEL = 'users.User'
 AUTH_PASSWORD_VALIDATORS = [
     {'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator'},
@@ -243,7 +262,7 @@ ACCOUNT_USER_MODEL_USERNAME_FIELD = env('ACCOUNT_USER_MODEL_USERNAME_FIELD', def
 ACCOUNT_EMAIL_VERIFICATION = env('ACCOUNT_EMAIL_VERIFICATION', default='mandatory')
 SITE_ID = 1
 ACCOUNT_EMAIL_NOTIFICATIONS = env.bool('ACCOUNT_EMAIL_NOTIFICATIONS', default=True)
-ACCOUNT_LOGOUT_ON_GET = env.bool('ACCOUNT_LOGOUT_ON_GET', default=True)
+ACCOUNT_LOGOUT_ON_GET = env.bool('ACCOUNT_LOGOUT_ON_GET', default=False)
 ACCOUNT_LOGOUT_ON_PASSWORD_CHANGE = env.bool('ACCOUNT_LOGOUT_ON_PASSWORD_CHANGE', default=True)
 ACCOUNT_UNIQUE_EMAIL = env.bool('ACCOUNT_UNIQUE_EMAIL', default=True)
 ADMIN_LOGIN_USING_ALLAUTH = env.bool('ADMIN_LOGIN_USING_ALLAUTH', default=True)
