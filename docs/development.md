@@ -8,7 +8,7 @@
 uv sync
 ```
 
-Then create `.env` as shown in the [quick start](../README.md#quick-start).
+Then create `.env` with `cp .env.example .env`, as in the [quick start](../README.md#quick-start).
 
 ## Commands
 
@@ -36,7 +36,7 @@ uv run pytest tests/test_smoke.py::test_public_pages   # one test
 uv run pytest -k signup                                # by name
 ```
 
-Tests are configured in `pyproject.toml` and are collected from `apps/` and `tests/`. `make test` does not load `.env`, so they use the default settings and SQLite. `conf/settings_test.py` sets `ENV=test`.
+Tests are configured in `pyproject.toml` and are collected from `apps/` and `tests/`. `make test` does not load `.env`, so they use SQLite and the defaults. They always run with `conf.settings.test`, whatever `DJANGO_SETTINGS_MODULE` says.
 
 ## Adding an app
 

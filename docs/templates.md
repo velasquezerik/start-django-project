@@ -23,6 +23,6 @@ A new page extends the shell and fills the `content` block:
 
 To change how account pages look, edit the elements or layouts. Some files in `templates/account/` and `templates/usersessions/` are unmodified copies of allauth's own, so compare them with allauth after upgrading it.
 
-With `ENV=dev` you can preview the error pages at `/error/403/`, `/error/404/`, `/error/429/` and `/error/500/`.
+With the local and development settings you can preview the error pages at `/error/403/`, `/error/404/`, `/error/429/` and `/error/500/`.
 
 The layout links to `img/favicon.png`. The one in `apps/misc/static/img/` is a placeholder, so replace it with your own.

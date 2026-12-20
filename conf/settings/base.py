@@ -1,18 +1,21 @@
+"""
+Settings shared by every environment.
+
+Do not select this module. Use local, development, test or production.
+"""
 import os
 
 import environ
 from django.core.exceptions import ImproperlyConfigured
 
 env = environ.Env()
-root_path = environ.Path(__file__) - 2
+root_path = environ.Path(__file__) - 3
 
 # -----------------------------------------------------------------------------
 # Basic Config
 # -----------------------------------------------------------------------------
-ENV = env('ENV', default='prod')
-assert ENV in ['dev', 'test', 'prod', 'qa']
-# Environments that serve real users, with stricter defaults
-DEPLOYED = ENV in ['prod', 'qa']
+# A name for this deploy, such as qa. It is only a label, sent to Sentry
+ENV = env('ENV', default='production')
 DEBUG = env.bool('DEBUG', default=False)
 BASE_DIR = root_path()
 ROOT_URLCONF = env('ROOT_URLCONF', default='conf.urls')
@@ -35,46 +38,34 @@ LANGUAGES = [
 # -----------------------------------------------------------------------------
 DEFAULT_FROM_EMAIL = env('DEFAULT_FROM_EMAIL', default='no-reply@example.com')
 SMTP_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
-MAILERS = {
-    'default': {
-        'BACKEND': env(
-            'EMAIL_BACKEND',
-            default='apps.misc.email.EmailBackend' if ENV == 'dev' else SMTP_BACKEND,
-        ),
-    },
-}
-# Other backends reject these options
-if MAILERS['default']['BACKEND'] == SMTP_BACKEND:
-    MAILERS['default']['OPTIONS'] = {
-        'host': env('EMAIL_HOST', default='localhost'),
-        'port': env.int('EMAIL_PORT', default=25),
-        'username': env('EMAIL_HOST_USER', default=''),
-        'password': env('EMAIL_HOST_PASSWORD', default=''),
-        'use_tls': env.bool('EMAIL_USE_TLS', default=False),
-    }
+
+
+def mailers(default_backend):
+    """Build MAILERS, with EMAIL_BACKEND overriding the default backend."""
+    backend = env('EMAIL_BACKEND', default=default_backend)
+    mailer = {'BACKEND': backend}
+    # Other backends reject these options
+    if backend == SMTP_BACKEND:
+        mailer['OPTIONS'] = {
+            'host': env('EMAIL_HOST', default='localhost'),
+            'port': env.int('EMAIL_PORT', default=25),
+            'username': env('EMAIL_HOST_USER', default=''),
+            'password': env('EMAIL_HOST_PASSWORD', default=''),
+            'use_tls': env.bool('EMAIL_USE_TLS', default=False),
+        }
+    return {'default': mailer}
+
+
+MAILERS = mailers(SMTP_BACKEND)
 
 # -----------------------------------------------------------------------------
 # Security and Users
 # -----------------------------------------------------------------------------
-SECRET_KEY = env('SECRET_KEY', default='' if DEPLOYED else 'insecure-key-for-development-only')
+SECRET_KEY = env('SECRET_KEY', default='')
 ALLOWED_HOSTS = env.list('ALLOWED_HOSTS', default=[])
-if DEPLOYED:
-    missing = [name for name, value in [('SECRET_KEY', SECRET_KEY), ('ALLOWED_HOSTS', ALLOWED_HOSTS)] if not value]
-    if missing:
-        raise ImproperlyConfigured(f'Set {" and ".join(missing)}, required when ENV={ENV}')
 CSRF_TRUSTED_ORIGINS = env.list('CSRF_TRUSTED_ORIGINS', default=[])
-
-# HTTPS
-SECURE_SSL_REDIRECT = env.bool('SECURE_SSL_REDIRECT', default=DEPLOYED)
-SESSION_COOKIE_SECURE = env.bool('SESSION_COOKIE_SECURE', default=DEPLOYED)
-CSRF_COOKIE_SECURE = env.bool('CSRF_COOKIE_SECURE', default=DEPLOYED)
-# Browsers remember HSTS, so start low and raise it once HTTPS works
-SECURE_HSTS_SECONDS = env.int('SECURE_HSTS_SECONDS', default=3600 if DEPLOYED else 0)
-SECURE_HSTS_INCLUDE_SUBDOMAINS = env.bool('SECURE_HSTS_INCLUDE_SUBDOMAINS', default=False)
-SECURE_HSTS_PRELOAD = env.bool('SECURE_HSTS_PRELOAD', default=False)
-# Only safe behind a proxy that always sets or removes X-Forwarded-Proto
-if env.bool('USE_X_FORWARDED_PROTO', default=False):
-    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+# Preview the error pages at /error/<code>/
+ERROR_PAGE_PREVIEWS = False
 AUTH_USER_MODEL = 'users.User'
 AUTH_PASSWORD_VALIDATORS = [
     {'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator'},
@@ -122,11 +113,6 @@ INSTALLED_APPS = [
     'apps.misc',
     'apps.users',
 ]
-
-if ENV == 'dev':
-    INSTALLED_APPS += [
-        'django_extensions',
-    ]
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',

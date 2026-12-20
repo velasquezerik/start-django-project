@@ -34,7 +34,7 @@ make isort
 docker compose up                    # web (:8000), worker, redis
 ```
 
-`make` targets that run Django load `.env`; `make test` does not, so tests use the settings defaults (SQLite), with `ENV=test` set by `conf/settings_test.py`.
+`make` targets that run Django load `.env`; `make test` does not, so tests use the settings defaults (SQLite). pytest always uses `conf.settings.test`.
 
 `make celery` runs `celery_autoreload`, for development only. `make prod-celery` runs a plain worker.
 
@@ -42,10 +42,10 @@ Dependencies live in `pyproject.toml` and `uv.lock`. The Docker environment is a
 
 ## Configuration
 
-- All settings live in `conf/settings.py` and are read from environment variables through `django-environ`. New settings should follow that pattern and be documented in `docs/configuration.md`. `README.md` is the overview and quick start; per-topic guides are in `docs/`.
-- The settings file does not read `.env` itself. It is loaded by the `make` targets or by Compose's `env_file`, so a bare `python manage.py` sees only the shell environment and falls back to defaults (`ENV=prod`, `DEBUG` off, SQLite), and `prod` refuses to start without `SECRET_KEY` and `ALLOWED_HOSTS`.
+- Settings live in `conf/settings/` (`base`, `local`, `development`, `test`, `production`) and are read from environment variables through `django-environ`. New settings should follow that pattern and be documented in `docs/configuration.md`. `README.md` is the overview and quick start; per-topic guides are in `docs/`.
+- The settings file does not read `.env` itself. It is loaded by the `make` targets or by Compose's `env_file`, so a bare `python manage.py` sees only the shell environment and falls back to defaults (`conf.settings.production`, `DEBUG` off, SQLite), and production refuses to start without `SECRET_KEY` and `ALLOWED_HOSTS`.
 - Docker loads `.env` and then `.env.docker`, which overrides `DATABASE_URL` to reach PostgreSQL on the host machine. There is no database service in Compose.
-- `ENV` (`dev`, `test`, `qa`, `prod`) adds `django_extensions` and the `/error/<code>/` preview routes in `dev`.
+- `DJANGO_SETTINGS_MODULE` selects the behaviour; `local` and `development` add `django_extensions` and the `/error/<code>/` preview routes. `ENV` is only a label.
 - pytest is configured in `pyproject.toml`; flake8 and isort in `setup.cfg`.
 - Email is configured with `MAILERS`. Do not add `EMAIL_*` settings; Django 6.1 deprecates them and rejects them alongside `MAILERS`.
 

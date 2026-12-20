@@ -35,7 +35,7 @@ Behaviour is set with the [account variables](configuration.md#accounts-django-a
 
 ## Email verification
 
-By default users must confirm their address before they can sign in. With `ENV=dev`, the message is printed in the server output instead of being sent: copy the link from there.
+By default users must confirm their address before they can sign in. With the local settings, the message is printed in the server output instead of being sent: copy the link from there.
 
 ## Admin
 

@@ -1,6 +1,19 @@
 # Configuration
 
-All settings are in `conf/settings.py` and are read from environment variables with [django-environ](https://django-environ.readthedocs.io/).
+Settings are in `conf/settings/` and are read from environment variables with [django-environ](https://django-environ.readthedocs.io/).
+
+## Settings modules
+
+`DJANGO_SETTINGS_MODULE` selects one:
+
+| Module | For | Differences from `base.py` |
+| --- | --- | --- |
+| `conf.settings.local` | Your machine | Emails printed, django-extensions, error page previews, built-in secret key |
+| `conf.settings.development` | A shared development server | `production`, plus django-extensions and error page previews |
+| `conf.settings.test` | pytest, which selects it itself | Built-in secret key |
+| `conf.settings.production` | Real users. **The default** | Requires `SECRET_KEY` and `ALLOWED_HOSTS`, and uses HTTPS |
+
+`base.py` holds everything shared and is not selected directly. Put a value that changes between deploys in a variable, not in a module. A `qa` or staging server uses `production`, with `ENV=qa`.
 
 ## Where variables come from
 
@@ -10,16 +23,17 @@ The settings file does not read `.env` itself:
 - Docker Compose loads `.env`, then `.env.docker`, which wins.
 - A bare `uv run python manage.py ...` sees only your shell. Add `--env-file .env` after `uv run` to load the file.
 
-Both files are ignored by Git. Booleans accept `on` and `off`; lists are comma-separated.
+Start them from `.env.example` and `.env.docker.example`. Both files are ignored by Git. Booleans accept `on` and `off`; lists are comma-separated.
 
 ## Django
 
 | Name | Default | Description |
 | --- | --- | --- |
-| `ENV` | `prod` | `dev`, `test`, `qa` or `prod`. `dev` adds django-extensions and the error page previews. `qa` and `prod` are deployed environments, with stricter defaults |
+| `DJANGO_SETTINGS_MODULE` | `conf.settings.production` | See [Settings modules](#settings-modules) |
+| `ENV` | the module's name | A label for the deploy, such as `qa`, sent to Sentry. It changes no behaviour |
 | `DEBUG` | `off` | Django debug mode |
-| `SECRET_KEY` | insecure value in `dev` and `test` | Signing key. **Required in `qa` and `prod`** |
-| `ALLOWED_HOSTS` | empty | Host names the site may serve. **Required in `qa` and `prod`** |
+| `SECRET_KEY` | insecure value in `local` and `test` | Signing key. **Required in `development` and `production`** |
+| `ALLOWED_HOSTS` | empty | Host names the site may serve. **Required in `development` and `production`** |
 | `CSRF_TRUSTED_ORIGINS` | empty | Origins trusted for form posts, with scheme |
 | `DATABASE_URL` | `sqlite:///db.sqlite3` | See [Database](database.md) |
 | `DEFAULT_AUTO_FIELD` | `django.db.models.BigAutoField` | Primary key type |
@@ -28,7 +42,7 @@ Both files are ignored by Git. Booleans accept `on` and `off`; lists are comma-s
 | `USE_I18N` | `on` | Translations |
 | `USE_TZ` | `on` | Time zone aware dates |
 | `DEFAULT_FROM_EMAIL` | `no-reply@example.com` | Sender address |
-| `EMAIL_BACKEND` | `apps.misc.email.EmailBackend` when `ENV=dev`, otherwise SMTP | Backend used in `MAILERS` |
+| `EMAIL_BACKEND` | `apps.misc.email.EmailBackend` with the local settings, otherwise SMTP | Backend used in `MAILERS` |
 | `EMAIL_HOST` / `EMAIL_PORT` | `localhost` / `25` | SMTP server |
 | `EMAIL_HOST_USER` / `EMAIL_HOST_PASSWORD` | empty | SMTP credentials |
 | `EMAIL_USE_TLS` | `off` | Use STARTTLS, usually on port 587 |
@@ -39,7 +53,7 @@ Both files are ignored by Git. Booleans accept `on` and `off`; lists are comma-s
 
 ### HTTPS
 
-| Name | Default in `qa` and `prod` | Description |
+| Name | Default | Description |
 | --- | --- | --- |
 | `SECURE_SSL_REDIRECT` | `on` | Redirect HTTP to HTTPS |
 | `SESSION_COOKIE_SECURE` / `CSRF_COOKIE_SECURE` | `on` | Send these cookies only over HTTPS |
@@ -48,15 +62,15 @@ Both files are ignored by Git. Booleans accept `on` and `off`; lists are comma-s
 | `SECURE_HSTS_PRELOAD` | `off` | Allow the domain in browser preload lists |
 | `USE_X_FORWARDED_PROTO` | `off` | Trust the proxy's `X-Forwarded-Proto` header |
 
-In `dev` and `test` all of these are off (`SECURE_HSTS_SECONDS` is `0`).
+Only the `development` and `production` settings read these. With `local` and `test`, all of them are off.
 
 If a proxy or load balancer handles HTTPS and forwards plain HTTP, set `USE_X_FORWARDED_PROTO=on`, or every request is redirected forever. Do so only if the proxy always sets or removes that header, because clients can send it too.
 
 ### Email
 
-With `ENV=dev`, messages are printed in the server output, as plain text with links unbroken. Other environments send them through SMTP, using the `EMAIL_*` variables above. These are environment variables that fill `MAILERS`, not Django settings.
+With the local settings, messages are printed in the server output, as plain text with links unbroken. Other modules send them through SMTP, using the `EMAIL_*` variables above. These are environment variables that fill `MAILERS`, not Django settings.
 
-If `EMAIL_BACKEND` is set, it wins over the default for the environment. With SMTP and no server listening, pages that send email fail with "connection refused".
+If `EMAIL_BACKEND` is set, it wins over the default of the settings module. With SMTP and no server listening, pages that send email fail with "connection refused".
 
 ## Celery
 
@@ -98,4 +112,4 @@ If `EMAIL_BACKEND` is set, it wins over the default for the environment. With SM
 | `ADMIN_LOGIN_USING_ALLAUTH` | `on` | Use the allauth login for the admin |
 | `USERSESSIONS_TRACK_ACTIVITY` | `on` | Keep each session's last activity updated |
 
-`SITE_ID` is fixed at `1` in the settings file.
+`SITE_ID` is fixed at `1` in the settings.
