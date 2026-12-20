@@ -20,8 +20,8 @@ The findings come from reading the code (December 2026). The tests were not run 
 - [x] **BUG-1 (P1)** The user admin has no `groups` or `user_permissions` fields, so roles cannot be assigned from a user's page. Add them in `apps/users/admin.py`.
 - [x] **BUG-2 (P1)** The user admin has no `email` field when editing a user.
 - [x] **BUG-3 (P2)** `templates/allauth/elements/field.html` never sets `checked` on checkboxes and radios, and shows no errors for them or for text areas. It also has no `select` case, and `fields.html` draws text areas as inputs and only one button of a radio group.
-- [ ] **BUG-4 (P2)** `User.email` allows `NULL` although it is the login field. Make it required, with a migration, and make uniqueness case-insensitive.
-- [ ] **BUG-5 (P2)** `create_superuser` checks `is_superuser` but not `is_staff`.
+- [x] **BUG-4 (P2)** `User.email` allows `NULL` although it is the login field. Make it required, with a migration, and make uniqueness case-insensitive.
+- [x] **BUG-5 (P2)** `create_superuser` checks `is_superuser` but not `is_staff`.
 - [x] **BUG-6 (P3)** `get_full_name` returns only the first name, and can return `None`.
 - [x] **BUG-7 (P3)** `429.html` has the title "Error 404".
 - [x] **BUG-8 (P3)** `<html lang="{{ LANGUAGE }}">` in `base.html` is empty, because `LANGUAGE` is never defined. `data-bs-theme="auto"` is not a Bootstrap value.
@@ -47,6 +47,7 @@ The findings come from reading the code (December 2026). The tests were not run 
 | `test_logout_needs_a_post` | Following a link does not sign the user out |
 | `tests/test_forms.py` | Each kind of form field keeps its state, shows its errors and never repeats a password |
 | `tests/test_pages.py` | Page titles, the language attribute, the favicon and user names |
+| `tests/test_users.py` | Creating users and superusers, and required, case-insensitive emails |
 | `tests/test_email.py` | Development emails keep links unbroken |
 | `apps/misc/tests.py` | Placeholder that tests nothing about the project |
 
@@ -55,7 +56,7 @@ Run them with `make test`. See [Development](development.md#tests) for running a
 ### What to add
 
 - [ ] **TEST-1 (P2)** Document the tests in `docs/testing.md`: what each covers, how to run them locally and in Docker, and how to add one.
-- [ ] **TEST-2 (P2)** User model and manager: create user, create superuser, missing email, duplicate email.
+- [x] **TEST-2 (P2)** User model and manager: create user, create superuser, missing email, duplicate email.
 - [x] **TEST-3 (P2)** Admin: create and edit a user, assign groups and permissions.
 - [ ] **TEST-4 (P2)** Accounts: password reset from start to end, password change, email change, ending other sessions, wrong password, rate limiting.
 - [ ] **TEST-5 (P2)** Configuration: each environment loads, and production refuses to start without its required variables.
