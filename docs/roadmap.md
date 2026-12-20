@@ -119,7 +119,7 @@ Run them with `make test`. See [Development](development.md#tests) for running a
 
 ## License
 
-`LICENSE` is the standard MIT text, "Copyright (c) 2024 Erik".
+`LICENSE` is the standard MIT text, "Copyright (c) 2024-2026 Erik Velasquez".
 
-- [ ] **LIC-1 (P3)** Update the copyright line with your full name and years, such as `2024-2026`. Leave the rest of the text as it is, so it is still recognized as MIT.
-- [ ] **LIC-2 (P3)** Decide what new projects should do with it. A copy of the template keeps this file, so private projects should replace it. Add that step to the README.
+- [x] **LIC-1 (P3)** Update the copyright line with the full name and years. The rest of the text is unchanged, so it is still recognized as MIT.
+- [x] **LIC-2 (P3)** Tell new projects in the README to choose their own license.
