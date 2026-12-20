@@ -18,8 +18,8 @@ root_path = environ.Path(__file__) - 3
 ENV = env('ENV', default='production')
 DEBUG = env.bool('DEBUG', default=False)
 BASE_DIR = root_path()
-ROOT_URLCONF = env('ROOT_URLCONF', default='conf.urls')
-WSGI_APPLICATION = env('WSGI_APPLICATION', default='conf.wsgi.application')
+ROOT_URLCONF = 'conf.urls'
+WSGI_APPLICATION = 'conf.wsgi.application'
 
 # -----------------------------------------------------------------------------
 # Time & Language
@@ -88,7 +88,7 @@ LOGIN_REDIRECT_URL = env('LOGIN_REDIRECT_URL', default='/')
 DJANGO_DATABASE_URL = env.db('DATABASE_URL', default='sqlite:///db.sqlite3')
 DATABASES = {'default': DJANGO_DATABASE_URL}
 
-DEFAULT_AUTO_FIELD = env('DEFAULT_AUTO_FIELD', default='django.db.models.BigAutoField')
+DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 # -----------------------------------------------------------------------------
 # Applications configuration

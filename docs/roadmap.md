@@ -70,10 +70,10 @@ Run them with `make test`. See [Development](development.md#tests) for running a
 - [x] **CONF-1 (P2)** Split `conf/settings.py` into `conf/settings/base.py`, `local.py`, `development.py`, `test.py` and `production.py`, selected with `DJANGO_SETTINGS_MODULE`. `local` is your machine and `development` a shared server; `ENV` is now only a label.
 - [x] **CONF-2 (P1)** In production, require `SECRET_KEY` and `ALLOWED_HOSTS`. Today a built-in secret key is used if none is set.
 - [x] **CONF-3 (P2)** Add `.env.example` and `.env.docker.example` (Git already allows the first; the second needs an exception in `.gitignore`).
-- [ ] **CONF-4 (P2)** Remove outdated variables from your local `.env`, such as `USE_L10N`, `SITE_ID`, `ACCOUNT_AUTHENTICATION_METHOD` and `ACCOUNT_USERNAME_REQUIRED`. The settings do not read them.
+- [x] **CONF-4 (P2)** Remove outdated variables from your local `.env`, such as `USE_L10N`, `SITE_ID`, `ACCOUNT_AUTHENTICATION_METHOD` and `ACCOUNT_USERNAME_REQUIRED`. The settings do not read them.
 - [x] **CONF-5 (P2)** Add email server variables (host, port, user, password, TLS) under `MAILERS`.
-- [ ] **CONF-6 (P3)** Replace `assert ENV in [...]` with a real error, and remove variables that rarely change (`ROOT_URLCONF`, `WSGI_APPLICATION`, `DEFAULT_AUTO_FIELD`).
-- [ ] **CONF-7 (P3)** Remove the unused `BROKER_URL` and `DJANGO_WEB_HOST` from `docker-compose.yml`.
+- [x] **CONF-6 (P3)** Replace `assert ENV in [...]` with a real error, and remove variables that rarely change (`ROOT_URLCONF`, `WSGI_APPLICATION`, `DEFAULT_AUTO_FIELD`).
+- [x] **CONF-7 (P3)** Remove the unused `BROKER_URL` and `DJANGO_WEB_HOST` from `docker-compose.yml`.
 
 ## Static and media files
 

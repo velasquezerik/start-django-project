@@ -36,7 +36,6 @@ Start them from `.env.example` and `.env.docker.example`. Both files are ignored
 | `ALLOWED_HOSTS` | empty | Host names the site may serve. **Required in `development` and `production`** |
 | `CSRF_TRUSTED_ORIGINS` | empty | Origins trusted for form posts, with scheme |
 | `DATABASE_URL` | `sqlite:///db.sqlite3` | See [Database](database.md) |
-| `DEFAULT_AUTO_FIELD` | `django.db.models.BigAutoField` | Primary key type |
 | `LANGUAGE_CODE` | `en-us` | Default language |
 | `TIMEZONE` | `UTC` | Time zone name, such as `America/Santiago` |
 | `USE_I18N` | `on` | Translations |
@@ -48,8 +47,6 @@ Start them from `.env.example` and `.env.docker.example`. Both files are ignored
 | `EMAIL_USE_TLS` | `off` | Use STARTTLS, usually on port 587 |
 | `LOGIN_URL` | `/accounts/login/` | Where to send users who must sign in |
 | `LOGIN_REDIRECT_URL` | `/` | Where to go after signing in |
-| `ROOT_URLCONF` | `conf.urls` | URL module |
-| `WSGI_APPLICATION` | `conf.wsgi.application` | WSGI application |
 
 ### HTTPS
 

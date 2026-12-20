@@ -20,10 +20,8 @@ services:
       - .env
       - .env.docker
     environment:
-      - BROKER_URL=redis://cache
       - MEDIA_ROOT=/home/user/app/media
       - LOGS_ROOT=/home/user/app/logs
-      - DJANGO_WEB_HOST="web"
     links:
       - redis:cache
     networks:
@@ -46,7 +44,6 @@ services:
       - .env
       - .env.docker
     environment:
-      - BROKER_URL=redis://cache
       - MEDIA_ROOT=/home/user/app/media
       - LOGS_ROOT=/home/user/app/logs
     links:
