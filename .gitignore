@@ -1,26 +1,47 @@
-# Python bytecode
-__pycache__
-
-# Django dynamic directories
-
-# Database files
-.sqlite3
-*.sqlite3
-
-# Environment variables
+# Secrets
 .env
 .env.*
+!.env.example
+gcpCredential.json
+*.pem
+*.key
 
-# Static files
-node_modules
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
 
-# Webpack
-assets/webpack-bundle.dev.json
-assets/bundles/style-dev-main.css
-assets/bundles/style-dev-main.css.map
-assets/bundles/script-dev-main.js
-assets/bundles/script-dev-main.js.map
+# Virtual environments
+.venv/
+venv/
 
-# Other Files
+# Tests and tool caches
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# Local data and logs
+*.sqlite3
+*.log
+celerybeat-schedule*
+
+# Front end
+node_modules/
+assets/bundles/
+assets/webpack-bundle*.json
+
+# Editors and operating system
 .DS_Store
-*.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# Claude Code (personal settings only)
+.claude/settings.local.json
+
+# static/, media/ and logs/ have their own .gitignore, which keeps the folders
