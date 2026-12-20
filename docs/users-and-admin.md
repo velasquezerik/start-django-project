@@ -4,6 +4,19 @@
 
 `apps.users.User` has no username: users are identified by email. Add fields to it in `apps/users/models.py`, then make and apply migrations.
 
+Every user needs an email, and two users cannot have addresses that differ only in case.
+
+A project that already has users must fix empty and duplicate addresses before applying `users.0002`, or the migration fails. This finds them in `make shell`:
+
+```python
+from django.db.models import Count, Q
+from django.db.models.functions import Lower
+from apps.users.models import User
+
+User.objects.filter(Q(email=None) | Q(email=""))
+User.objects.values(address=Lower("email")).annotate(total=Count("id")).filter(total__gt=1)
+```
+
 ## Account pages
 
 django-allauth provides them under `/accounts/`:
