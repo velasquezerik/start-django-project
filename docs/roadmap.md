@@ -19,7 +19,7 @@ The findings come from reading the code (December 2026). The tests were not run 
 
 - [x] **BUG-1 (P1)** The user admin has no `groups` or `user_permissions` fields, so roles cannot be assigned from a user's page. Add them in `apps/users/admin.py`.
 - [x] **BUG-2 (P1)** The user admin has no `email` field when editing a user.
-- [ ] **BUG-3 (P2)** `templates/allauth/elements/field.html` never sets `checked` on checkboxes and radios, and shows no errors for them or for text areas. It also has no `select` case.
+- [x] **BUG-3 (P2)** `templates/allauth/elements/field.html` never sets `checked` on checkboxes and radios, and shows no errors for them or for text areas. It also has no `select` case, and `fields.html` draws text areas as inputs and only one button of a radio group.
 - [ ] **BUG-4 (P2)** `User.email` allows `NULL` although it is the login field. Make it required, with a migration, and make uniqueness case-insensitive.
 - [ ] **BUG-5 (P2)** `create_superuser` checks `is_superuser` but not `is_staff`.
 - [ ] **BUG-6 (P3)** `get_full_name` returns only the first name, and can return `None`.
@@ -27,6 +27,8 @@ The findings come from reading the code (December 2026). The tests were not run 
 - [ ] **BUG-8 (P3)** `<html lang="{{ LANGUAGE }}">` in `base.html` is empty, because `LANGUAGE` is never defined. `data-bs-theme="auto"` is not a Bootstrap value.
 - [ ] **BUG-9 (P3)** `base.html` links to `img/favicon.png`, which does not exist.
 - [x] **BUG-10 (P1)** With the SMTP backend, any page that sends email failed with `InvalidMailer`, because no host was set.
+- [x] **BUG-11 (P1)** After a failed sign-in, ticking "Remember Me" was ignored, because the checkbox was redrawn with `value="False"`.
+- [x] **BUG-12 (P1)** After a failed sign-in, the typed password was written back into the page.
 
 ## Tests
 
@@ -43,6 +45,7 @@ The findings come from reading the code (December 2026). The tests were not run 
 | `tests/test_settings.py` | Email backend, SMTP options, required variables and HTTPS defaults for each environment |
 | `tests/test_celery_autoreload.py` | Reloading stops only the worker it started |
 | `test_logout_needs_a_post` | Following a link does not sign the user out |
+| `tests/test_forms.py` | Each kind of form field keeps its state, shows its errors and never repeats a password |
 | `tests/test_email.py` | Development emails keep links unbroken |
 | `apps/misc/tests.py` | Placeholder that tests nothing about the project |
 

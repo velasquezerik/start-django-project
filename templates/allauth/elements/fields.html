@@ -1,11 +1,48 @@
 {% load allauth %}
 {% for bound_field in attrs.form %}
-    {% element field unlabeled=attrs.unlabeled name=bound_field.name type=bound_field.field.widget.input_type required=bound_field.field.required value=bound_field.value id=bound_field.auto_id errors=bound_field.errors placeholder=bound_field.field.widget.attrs.placeholder tabindex=bound_field.field.widget.attrs.tabindex autocomplete=bound_field.field.widget.attrs.autocomplete style=bound_field.field.widget.attrs.style %}
-        {% slot label %}
-            {{ bound_field.label }}
-        {% endslot %}
-        {% slot help_text %}
-            {{ bound_field.field.help_text }}
-        {% endslot %}
-    {% endelement %}
+    {% with widget=bound_field.field.widget %}
+        {% if bound_field.widget_type == "textarea" %}
+            {% element field type="textarea" name=bound_field.html_name id=bound_field.auto_id required=bound_field.field.required disabled=bound_field.field.disabled readonly=widget.attrs.readonly rows=widget.attrs.rows errors=bound_field.errors %}
+                {% slot label %}{{ bound_field.label }}{% endslot %}
+                {% slot value %}{{ bound_field.value|default_if_none:"" }}{% endslot %}
+                {% slot help_text %}{{ bound_field.field.help_text }}{% endslot %}
+            {% endelement %}
+        {% elif widget.input_type == "select" %}
+            {% element field type="select" name=bound_field.html_name id=bound_field.auto_id required=bound_field.field.required disabled=bound_field.field.disabled multiple=widget.allow_multiple_selected errors=bound_field.errors %}
+                {% slot label %}{{ bound_field.label }}{% endslot %}
+                {% slot value %}
+                    {% for option in bound_field.subwidgets %}
+                        <option value="{{ option.data.value }}" {% if option.data.selected %}selected{% endif %}>{{ option.data.label }}</option>
+                    {% endfor %}
+                {% endslot %}
+                {% slot help_text %}{{ bound_field.field.help_text }}{% endslot %}
+            {% endelement %}
+        {% elif widget.input_type == "radio" or widget.input_type == "checkbox" and widget.allow_multiple_selected %}
+            <fieldset class="mb-3" {% if bound_field.field.disabled %}disabled{% endif %}>
+                <legend class="fs-6">{{ bound_field.label }}</legend>
+                {% for option in bound_field.subwidgets %}
+                    {% element field type=widget.input_type name=bound_field.html_name id=option.id_for_label value=option.data.value checked=option.data.selected required=option.data.attrs.required %}
+                        {% slot label %}{{ option.data.label }}{% endslot %}
+                    {% endelement %}
+                {% endfor %}
+                {% if bound_field.field.help_text %}
+                    <div class="form-text">{{ bound_field.field.help_text }}</div>
+                {% endif %}
+                {% for error in bound_field.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+            </fieldset>
+        {% elif widget.input_type %}
+            {% with input=bound_field.subwidgets.0 %}
+                {% element field unlabeled=attrs.unlabeled name=bound_field.html_name type=widget.input_type required=bound_field.field.required disabled=bound_field.field.disabled value=input.data.value checked=input.data.attrs.checked id=bound_field.auto_id errors=bound_field.errors placeholder=widget.attrs.placeholder tabindex=widget.attrs.tabindex autocomplete=widget.attrs.autocomplete style=widget.attrs.style %}
+                    {% slot label %}{{ bound_field.label }}{% endslot %}
+                    {% slot help_text %}{{ bound_field.field.help_text }}{% endslot %}
+                {% endelement %}
+            {% endwith %}
+        {% else %}
+            {# Widgets made of several inputs are left to Django #}
+            <div class="mb-3">
+                {{ bound_field.label_tag }} {{ bound_field }}
+                {% for error in bound_field.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
 {% endfor %}
