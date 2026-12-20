@@ -22,13 +22,15 @@ Behaviour is set with the [account variables](configuration.md#accounts-django-a
 
 ## Email verification
 
-By default users must confirm their address before they can sign in. With the console email backend, the message is printed in the server output instead of being sent. Long lines there are wrapped: a `=` at the end of a line means the link continues on the next one. Remove that `=`, join the two lines and open the result.
+By default users must confirm their address before they can sign in. With `ENV=dev`, the message is printed in the server output instead of being sent: copy the link from there.
 
 ## Admin
 
 The admin is at `/admin/`. Create an administrator with `make createsuperuser`. The site titles are in `conf/admin.py`.
 
 With `ADMIN_LOGIN_USING_ALLAUTH=on`, the admin uses the allauth login, so the same email verification applies.
+
+Changing a user's email in the admin replaces the address they sign in with. The new one is unverified, so with mandatory verification they must confirm it at their next sign in. If you change your own, check first that the site can send email.
 
 ## Groups and permissions
 

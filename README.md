@@ -34,7 +34,6 @@ ENV=dev
 DEBUG=on
 SECRET_KEY=change-me-to-a-long-random-string
 ALLOWED_HOSTS=localhost,127.0.0.1
-EMAIL_BACKEND=django.core.mail.backends.console.EmailBackend
 CELERY_TASK_ALWAYS_EAGER=on
 ACCOUNT_EMAIL_VERIFICATION=none
 ```
@@ -49,7 +48,7 @@ make runserver
 
 Open <http://127.0.0.1:8000>. The admin is at <http://127.0.0.1:8000/admin/>.
 
-`ACCOUNT_EMAIL_VERIFICATION=none` lets you sign in locally without confirming your address. Remove it to try [email verification](docs/users-and-admin.md#email-verification), which is mandatory by default.
+`ACCOUNT_EMAIL_VERIFICATION=none` lets you sign in locally without confirming your address. Remove it to try [email verification](docs/users-and-admin.md#email-verification), which is mandatory by default. With `ENV=dev`, emails are printed in the server output.
 
 To run PostgreSQL, Redis and a Celery worker as well, follow the [Docker guide](docs/docker.md).
 

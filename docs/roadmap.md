@@ -4,21 +4,21 @@ Improvements to work on gradually. Each item has an ID, so it can become a task 
 
 **Priority:** P1 is a bug or security risk, P2 is part of the template's intended scope, P3 is nice to have.
 
-The findings come from reading the code (December 2026). The tests were not run while writing this.
+The findings come from reading the code (December 2026). The tests were not run while writing the list.
 
 ## Suggested order
 
 1. Fix the bugs (`BUG`).
 2. Add CI and fill the test gaps (`TEST`), so later changes are checked.
 3. Split the settings (`CONF`).
-4. Storage, security and production (`STOR`, `SEC`, `PROD`).
+4. Storage, security, production and twelve-factor gaps (`STOR`, `SEC`, `PROD`, `FAC`).
 5. Templates and HTMX (`UI`).
 6. Features and housekeeping (`FEAT`, `DX`, `LIC`).
 
 ## Bugs
 
-- [ ] **BUG-1 (P1)** The user admin has no `groups` or `user_permissions` fields, so roles cannot be assigned from a user's page. Add them in `apps/users/admin.py`.
-- [ ] **BUG-2 (P1)** The user admin has no `email` field when editing a user.
+- [x] **BUG-1 (P1)** The user admin has no `groups` or `user_permissions` fields, so roles cannot be assigned from a user's page. Add them in `apps/users/admin.py`.
+- [x] **BUG-2 (P1)** The user admin has no `email` field when editing a user.
 - [ ] **BUG-3 (P2)** `templates/allauth/elements/field.html` never sets `checked` on checkboxes and radios, and shows no errors for them or for text areas. It also has no `select` case.
 - [ ] **BUG-4 (P2)** `User.email` allows `NULL` although it is the login field. Make it required, with a migration, and make uniqueness case-insensitive.
 - [ ] **BUG-5 (P2)** `create_superuser` checks `is_superuser` but not `is_staff`.
@@ -26,6 +26,7 @@ The findings come from reading the code (December 2026). The tests were not run 
 - [ ] **BUG-7 (P3)** `429.html` has the title "Error 404".
 - [ ] **BUG-8 (P3)** `<html lang="{{ LANGUAGE }}">` in `base.html` is empty, because `LANGUAGE` is never defined. `data-bs-theme="auto"` is not a Bootstrap value.
 - [ ] **BUG-9 (P3)** `base.html` links to `img/favicon.png`, which does not exist.
+- [x] **BUG-10 (P1)** With the SMTP backend, any page that sends email failed with `InvalidMailer`, because no host was set.
 
 ## Tests
 
@@ -38,6 +39,9 @@ The findings come from reading the code (December 2026). The tests were not run 
 | `test_authenticated_pages` | Account and admin pages respond for a superuser |
 | `test_admin_login_goes_through_allauth` | Admin login redirects to allauth |
 | `test_celery_uses_django_settings` | Celery reads Django's settings and the sample task runs |
+| `tests/test_admin.py` | Creating and editing users in the admin, roles and email changes |
+| `tests/test_settings.py` | Email backend and SMTP options for each environment |
+| `tests/test_email.py` | Development emails keep links unbroken |
 | `apps/misc/tests.py` | Placeholder that tests nothing about the project |
 
 Run them with `make test`. See [Development](development.md#tests) for running a single test.
@@ -46,7 +50,7 @@ Run them with `make test`. See [Development](development.md#tests) for running a
 
 - [ ] **TEST-1 (P2)** Document the tests in `docs/testing.md`: what each covers, how to run them locally and in Docker, and how to add one.
 - [ ] **TEST-2 (P2)** User model and manager: create user, create superuser, missing email, duplicate email.
-- [ ] **TEST-3 (P2)** Admin: create and edit a user, assign groups and permissions.
+- [x] **TEST-3 (P2)** Admin: create and edit a user, assign groups and permissions.
 - [ ] **TEST-4 (P2)** Accounts: password reset from start to end, password change, email change, ending other sessions, wrong password, rate limiting.
 - [ ] **TEST-5 (P2)** Configuration: each environment loads, and production refuses to start without its required variables.
 - [ ] **TEST-6 (P2)** Storage: local, S3 and Google Cloud Storage are selected correctly, without network calls.
@@ -60,7 +64,7 @@ Run them with `make test`. See [Development](development.md#tests) for running a
 - [ ] **CONF-2 (P1)** In production, require `SECRET_KEY` and `ALLOWED_HOSTS`. Today a built-in secret key is used if none is set.
 - [ ] **CONF-3 (P2)** Add `.env.example` and `.env.docker.example` (Git already allows the first; the second needs an exception in `.gitignore`).
 - [ ] **CONF-4 (P2)** Remove outdated variables from your local `.env`, such as `USE_L10N`, `SITE_ID`, `ACCOUNT_AUTHENTICATION_METHOD` and `ACCOUNT_USERNAME_REQUIRED`. The settings do not read them.
-- [ ] **CONF-5 (P2)** Add email server variables (host, port, user, password, TLS) under `MAILERS`.
+- [x] **CONF-5 (P2)** Add email server variables (host, port, user, password, TLS) under `MAILERS`.
 - [ ] **CONF-6 (P3)** Replace `assert ENV in [...]` with a real error, and remove variables that rarely change (`ROOT_URLCONF`, `WSGI_APPLICATION`, `DEFAULT_AUTO_FIELD`).
 - [ ] **CONF-7 (P3)** Remove the unused `BROKER_URL` and `DJANGO_WEB_HOST` from `docker-compose.yml`.
 
@@ -116,6 +120,36 @@ Run them with `make test`. See [Development](development.md#tests) for running a
 - [ ] **DX-4 (P3)** Remove unused packages (`django-imagekit`, `pillow`, `django-webpack-loader`) and configure or remove `django-debug-toolbar`.
 - [ ] **DX-5 (P3)** Remove the obsolete `default_app_config` and leftover boilerplate, such as the wrong help text in `test_celery`.
 - [ ] **DX-6 (P3)** A command that renames a new project (brand, package name, image names).
+- [x] **DX-7 (P2)** Print development emails as readable text, so that links can be copied.
+
+## Twelve-factor compliance
+
+Audit against [The Twelve-Factor App](https://12factor.net/), from reading the code and Docker files. "Tasks" lists both the new `FAC` items and existing ones that close the gap.
+
+| Factor | Status | Gap | Tasks |
+| --- | --- | --- | --- |
+| I. Codebase | Met | Each project started from the template needs its own repository, as the README says | None |
+| II. Dependencies | Mostly met | Declared and locked with uv. The host also needs `make`, and the image installs system packages nothing uses | FAC-1, PROD-1, DX-4 |
+| III. Config | Partly met | Secret key in the code, credentials read from a file, behaviour grouped by `ENV` | CONF-2, CONF-3, STOR-4, FAC-2 |
+| IV. Backing services | Mostly met | Database, broker, email and Sentry come from variables. There is no cache service, and storage cannot be swapped by configuration | SEC-3, STOR-1, STOR-2 |
+| V. Build, release, run | Not met | No production build, release step or release ID. Containers run the mounted source | PROD-1, FAC-3, FAC-4 |
+| VI. Processes | Partly met | Sessions are in the database, but uploads and logs go to local disk and rate limits to process memory | STOR-1, STOR-2, SEC-3, PROD-5 |
+| VII. Port binding | Mostly met | Gunicorn serves HTTP itself, but the port is fixed at 8000 | FAC-5 |
+| VIII. Concurrency | Partly met | Web and worker are separate, but their process counts cannot be configured | FAC-6, PROD-2 |
+| IX. Disposability | Not met | The worker is restarted with `kill -9`, and tasks have no policy for interruption | PROD-7, FAC-7, FAC-8 |
+| X. Dev/prod parity | Partly met | SQLite can stand in for PostgreSQL, tasks can run without a broker, and image versions float | FAC-9, PROD-2, DX-1 |
+| XI. Logs | Not met | The app writes and rotates its own log file | PROD-5 |
+| XII. Admin processes | Mostly met | Management commands use the same code and settings, but migrations run as part of starting the web server | FAC-4 |
+
+- [ ] **FAC-1 (P3)** Remove system packages the image does not need, such as `git` and the SAML libraries.
+- [ ] **FAC-2 (P2)** Control each behaviour with its own variable, and keep `ENV` as a label. Apply this to `CONF-1`: the factor advises against grouping configuration by environment, so settings modules should only hold what differs in code, with every deploy value read from variables.
+- [ ] **FAC-3 (P2)** Build an image once, tag it with a release ID and run that same image in every deploy, with static files collected at build time.
+- [ ] **FAC-4 (P2)** Run migrations as a separate one-off release step, not in the web server's start command.
+- [ ] **FAC-5 (P2)** Read the web server's port from `PORT`.
+- [ ] **FAC-6 (P2)** Set Gunicorn workers and Celery concurrency from variables.
+- [ ] **FAC-7 (P2)** Make tasks safe to run twice, and configure late acknowledgement and time limits so an interrupted task returns to the queue.
+- [ ] **FAC-8 (P2)** Start processes directly in containers, not through `make`, and check that each one shuts down cleanly on `SIGTERM`.
+- [ ] **FAC-9 (P2)** Use PostgreSQL and Redis in development and tests, with the same major versions as production.
 
 ## License
 
