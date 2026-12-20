@@ -2,9 +2,9 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-## Git rule
+## Git
 
-Never run Git commands in this repository, including read-only ones such as `git status` or `git diff`. When Git work is needed (branching, committing, pushing, pull requests, merging), give the owner the exact commands; only the owner runs them. This also covers `gh` commands and skills that would run Git.
+Never run `git` or `gh` commands. Show Git commands only when the user asks for them, as a full pull request flow. Record each completed task in `docs/changelog.md`. Details are in `.claude/rules/no-git.md`; `.claude/settings.json` also denies these commands.
 
 ## What this is
 
