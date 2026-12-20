@@ -31,11 +31,24 @@ LANGUAGES = [
 # Emails
 # -----------------------------------------------------------------------------
 DEFAULT_FROM_EMAIL = env('DEFAULT_FROM_EMAIL', default='no-reply@example.com')
+SMTP_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
 MAILERS = {
     'default': {
-        'BACKEND': env('EMAIL_BACKEND', default='django.core.mail.backends.smtp.EmailBackend'),
+        'BACKEND': env(
+            'EMAIL_BACKEND',
+            default='apps.misc.email.EmailBackend' if ENV == 'dev' else SMTP_BACKEND,
+        ),
     },
 }
+# Other backends reject these options
+if MAILERS['default']['BACKEND'] == SMTP_BACKEND:
+    MAILERS['default']['OPTIONS'] = {
+        'host': env('EMAIL_HOST', default='localhost'),
+        'port': env.int('EMAIL_PORT', default=25),
+        'username': env('EMAIL_HOST_USER', default=''),
+        'password': env('EMAIL_HOST_PASSWORD', default=''),
+        'use_tls': env.bool('EMAIL_USE_TLS', default=False),
+    }
 
 # -----------------------------------------------------------------------------
 # Security and Users

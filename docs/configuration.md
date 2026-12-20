@@ -28,7 +28,10 @@ Both files are ignored by Git. Booleans accept `on` and `off`; lists are comma-s
 | `USE_I18N` | `on` | Translations |
 | `USE_TZ` | `on` | Time zone aware dates |
 | `DEFAULT_FROM_EMAIL` | `no-reply@example.com` | Sender address |
-| `EMAIL_BACKEND` | SMTP backend | Backend used in `MAILERS` |
+| `EMAIL_BACKEND` | `apps.misc.email.EmailBackend` when `ENV=dev`, otherwise SMTP | Backend used in `MAILERS` |
+| `EMAIL_HOST` / `EMAIL_PORT` | `localhost` / `25` | SMTP server |
+| `EMAIL_HOST_USER` / `EMAIL_HOST_PASSWORD` | empty | SMTP credentials |
+| `EMAIL_USE_TLS` | `off` | Use STARTTLS, usually on port 587 |
 | `LOGIN_URL` | `/accounts/login/` | Where to send users who must sign in |
 | `LOGIN_REDIRECT_URL` | `/` | Where to go after signing in |
 | `ROOT_URLCONF` | `conf.urls` | URL module |
@@ -36,7 +39,9 @@ Both files are ignored by Git. Booleans accept `on` and `off`; lists are comma-s
 
 ### Email
 
-The SMTP backend uses Django's defaults (`localhost`, port 25) and there are no variables for the host or credentials. To use a real mail server, add them under `MAILERS['default']['OPTIONS']` in `conf/settings.py`. See [Django's email documentation](https://docs.djangoproject.com/en/6.1/topics/email/).
+With `ENV=dev`, messages are printed in the server output, as plain text with links unbroken. Other environments send them through SMTP, using the `EMAIL_*` variables above. These are environment variables that fill `MAILERS`, not Django settings.
+
+If `EMAIL_BACKEND` is set, it wins over the default for the environment. With SMTP and no server listening, pages that send email fail with "connection refused".
 
 ## Celery
 
