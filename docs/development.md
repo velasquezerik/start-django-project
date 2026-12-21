@@ -24,6 +24,7 @@ Then create `.env` with `cp .env.example .env`, as in the [quick start](../READM
 | `make test-celery` | Queue the sample task |
 | `make static` | Collect static files |
 | `make test` | Tests |
+| `make rename NAME="My Shop"` | Rename a project started from the template |
 | `make lint` / `make isort` | flake8 and isort |
 
 Any other management command: `uv run --env-file .env python manage.py <command>`.
@@ -37,6 +38,29 @@ uv run pytest -k signup                                # by name
 ```
 
 Tests are configured in `pyproject.toml` and are collected from `apps/` and `tests/`. `make test` does not load `.env`, so they use SQLite and the defaults. They always run with `conf.settings.test`, whatever `DJANGO_SETTINGS_MODULE` says.
+
+## Renaming a new project
+
+In a fresh copy of the template, run:
+
+```bash
+make rename NAME="My Shop"                  # slug my-shop
+make rename NAME="My Shop" SLUG=shop        # choose the slug
+python3 scripts/rename_project.py "My Shop" --dry-run   # show the changes, write nothing
+```
+
+The name is the text people see; the slug is the package name and Docker image prefix (lowercase letters, digits and dashes). The script changes:
+
+| File | What |
+| --- | --- |
+| `pyproject.toml` | `name` (the slug) and `description`; `uv lock` then updates `uv.lock` |
+| `docker-compose.yml` | Image names `<slug>-web` and `<slug>-worker` |
+| `templates/base.html` | Navigation bar brand |
+| `templates/index.html` | Page title, heading and welcome text |
+| `conf/admin.py` | Admin site title, header and index title (`My Shop admin`) |
+| `README.md` | First heading |
+
+It uses only the standard library, so it works before `uv sync`, and it can be run again with another name. The Python package stays `conf`, and `LICENSE` and `.env` are not touched. Once the project is named, delete `scripts/` if you don't need it.
 
 ## Continuous integration
 
