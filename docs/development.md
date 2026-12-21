@@ -26,6 +26,7 @@ Then create `.env` with `cp .env.example .env`, as in the [quick start](../READM
 | `make test` | Tests |
 | `make rename NAME="My Shop"` | Rename a project started from the template |
 | `make lint` / `make isort` | flake8 and isort |
+| `make messages` / `make compilemessages` | Update and compile translations (needs GNU gettext) |
 
 Any other management command: `uv run --env-file .env python manage.py <command>`.
 
@@ -55,8 +56,8 @@ The name is the text people see; the slug is the package name and Docker image p
 | --- | --- |
 | `pyproject.toml` | `name` (the slug) and `description`; `uv lock` then updates `uv.lock` |
 | `docker-compose.yml` | Image names `<slug>-web` and `<slug>-worker` |
-| `templates/base.html` | Navigation bar brand |
-| `templates/index.html` | Page title, heading and welcome text |
+| `templates/partials/navbar.html` | Navigation bar brand |
+| `templates/index.html` | Page title and heading |
 | `conf/admin.py` | Admin site title, header and index title (`My Shop admin`) |
 | `README.md` | First heading |
 

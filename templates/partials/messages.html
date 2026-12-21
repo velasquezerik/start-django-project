@@ -1,0 +1,8 @@
+{% load allauth %}
+{% for message in messages %}
+    {% element alert level=message.tags %}
+        {% slot message %}
+            {{ message }}
+        {% endslot %}
+    {% endelement %}
+{% endfor %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block head_title %}{{ title }} ({{ code }}){% endblock head_title %}
+
+{% block content %}
+<div class="flex-grow-1 bg-body-secondary d-flex flex-column justify-content-center">
+    <div class="container text-center py-5">
+        <p class="display-1 fw-bold text-body-secondary mb-0">{{ code }}</p>
+        <h1 class="h3">{{ title }}</h1>
+        <p class="lead">{{ message }}</p>
+        <a href="/" class="btn btn-primary">{% translate "Back to the home page" %}</a>
+    </div>
+</div>
+{% endblock content %}
