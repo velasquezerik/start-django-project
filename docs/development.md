@@ -38,6 +38,19 @@ uv run pytest -k signup                                # by name
 
 Tests are configured in `pyproject.toml` and are collected from `apps/` and `tests/`. `make test` does not load `.env`, so they use SQLite and the defaults. They always run with `conf.settings.test`, whatever `DJANGO_SETTINGS_MODULE` says.
 
+## Continuous integration
+
+`.github/workflows/ci.yml` runs on every pull request and on pushes to `main`, as four parallel jobs:
+
+| Job | Runs |
+| --- | --- |
+| `lint` | `flake8` and `isort --check-only` |
+| `test` | `pytest`, with `conf.settings.test` (SQLite) |
+| `migrations` | `makemigrations --check --dry-run`, which fails if a model change has no migration |
+| `docker` | Builds the image without pushing it |
+
+All use the locked dependencies (`UV_LOCKED`), so a stale `uv.lock` fails the build. To reproduce a failure locally, run `make lint`, `uv run isort --check-only .`, `make test` and `docker build .`.
+
 ## Adding an app
 
 ```bash
@@ -57,4 +70,4 @@ uv lock --upgrade && uv sync   # update
 
 Commit `pyproject.toml` and `uv.lock` together. If you use Docker, rebuild with `docker compose build`.
 
-`django-imagekit` and `django-webpack-loader` are installed but not configured.
+Image fields need Pillow, which is not installed: add it with `uv add pillow` when a project first uses one.

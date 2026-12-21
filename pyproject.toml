@@ -9,18 +9,14 @@ dependencies = [
     "django>=6.1,<6.2",
     "django-allauth>=65.23.2",
     "django-environ>=0.14.0",
-    "django-imagekit>=5.0.0",
     "django-storages[google]>=1.14.4",
-    "django-webpack-loader>=3.1.1",
     "gunicorn>=23.0.0",
-    "pillow>=10.4.0",
     "psycopg[binary]>=3.3",
     "sentry-sdk>=3",
 ]
 
 [dependency-groups]
 dev = [
-    "django-debug-toolbar>=9",
     "django-extensions>=3.2.3",
     "flake8>=7.1.1",
     "isort>=5.13.2",
