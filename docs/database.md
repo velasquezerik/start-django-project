@@ -4,7 +4,7 @@ The database is set with one variable, `DATABASE_URL`.
 
 ## SQLite
 
-Used when `DATABASE_URL` is not set. The file is `db.sqlite3` in the folder you run commands from. It is suitable for trying the template out.
+Used by the `local` and `test` settings when `DATABASE_URL` is not set. The file is `db.sqlite3` in the folder you run commands from. It is suitable for trying the template out. The `development` and `production` settings refuse to start without `DATABASE_URL`, because a SQLite file inside a container is lost with it. Use a `sqlite:///` URL there only if you mean to.
 
 ## PostgreSQL
 

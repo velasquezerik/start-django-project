@@ -43,7 +43,7 @@ Dependencies live in `pyproject.toml` and `uv.lock`. The Docker environment is a
 ## Configuration
 
 - Settings live in `conf/settings/` (`base`, `local`, `development`, `test`, `production`) and are read from environment variables through `django-environ`. New settings should follow that pattern and be documented in `docs/configuration.md`. `README.md` is the overview and quick start; per-topic guides are in `docs/`.
-- The settings file does not read `.env` itself. It is loaded by the `make` targets or by Compose's `env_file`, so a bare `python manage.py` sees only the shell environment and falls back to defaults (`conf.settings.production`, `DEBUG` off, SQLite), and production refuses to start without `SECRET_KEY` and `ALLOWED_HOSTS`.
+- The settings file does not read `.env` itself. It is loaded by the `make` targets or by Compose's `env_file`, so a bare `python manage.py` sees only the shell environment and falls back to defaults (`conf.settings.production`, `DEBUG` off), and production refuses to start without `SECRET_KEY`, `ALLOWED_HOSTS` and `DATABASE_URL`.
 - Docker loads `.env` and then `.env.docker`, which overrides `DATABASE_URL` to reach PostgreSQL on the host machine. There is no database service in Compose.
 - `DJANGO_SETTINGS_MODULE` selects the behaviour; `local` and `development` add `django_extensions` and the `/error/<code>/` preview routes. `ENV` is only a label.
 - pytest is configured in `pyproject.toml`; flake8 and isort in `setup.cfg`.

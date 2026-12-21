@@ -4,9 +4,16 @@ from django.core.exceptions import ImproperlyConfigured
 from .base import *
 from .base import ALLOWED_HOSTS, SECRET_KEY, env
 
-missing = [name for name, value in [('SECRET_KEY', SECRET_KEY), ('ALLOWED_HOSTS', ALLOWED_HOSTS)] if not value]
+REQUIRED = [
+    ('SECRET_KEY', SECRET_KEY),
+    ('ALLOWED_HOSTS', ALLOWED_HOSTS),
+    # Without it the database would be a SQLite file inside the container, lost with it
+    ('DATABASE_URL', env('DATABASE_URL', default='')),
+]
+missing = [name for name, value in REQUIRED if not value]
 if missing:
-    raise ImproperlyConfigured(f'Set {" and ".join(missing)}, required on a deployed server')
+    names = f'{", ".join(missing[:-1])} and {missing[-1]}' if len(missing) > 1 else missing[0]
+    raise ImproperlyConfigured(f'Set {names}, required on a deployed server')
 
 # HTTPS
 SECURE_SSL_REDIRECT = env.bool('SECURE_SSL_REDIRECT', default=True)

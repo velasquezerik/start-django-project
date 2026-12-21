@@ -14,11 +14,13 @@ SMTP = 'django.core.mail.backends.smtp.EmailBackend'
 
 # Variables of the current shell that would change what is being tested
 ISOLATED = (
-    'DJANGO_SETTINGS_MODULE', 'DEBUG', 'ENV', 'SECRET_KEY', 'ALLOWED_HOSTS', 'EMAIL_', 'SECURE_', 'SESSION_COOKIE_',
-    'CSRF_', 'USE_X_',
+    'DJANGO_SETTINGS_MODULE', 'DEBUG', 'ENV', 'SECRET_KEY', 'ALLOWED_HOSTS', 'DATABASE_URL', 'EMAIL_', 'SECURE_',
+    'SESSION_COOKIE_', 'CSRF_', 'USE_X_',
 )
 DEPLOYED = ['development', 'production']
-REQUIRED = {'SECRET_KEY': 'a-secret-key', 'ALLOWED_HOSTS': 'example.com'}
+REQUIRED = {
+    'SECRET_KEY': 'a-secret-key', 'ALLOWED_HOSTS': 'example.com', 'DATABASE_URL': 'postgres://u:p@db:5432/app',
+}
 SECURITY_SETTINGS = (
     'SECURE_SSL_REDIRECT', 'SESSION_COOKIE_SECURE', 'CSRF_COOKIE_SECURE', 'SECURE_HSTS_SECONDS',
     'SECURE_HSTS_INCLUDE_SUBDOMAINS', 'SECURE_HSTS_PRELOAD',
@@ -74,7 +76,7 @@ def test_smtp_server_comes_from_the_environment():
 
 
 @pytest.mark.parametrize('module', DEPLOYED)
-@pytest.mark.parametrize('name', ['SECRET_KEY', 'ALLOWED_HOSTS'])
+@pytest.mark.parametrize('name', ['SECRET_KEY', 'ALLOWED_HOSTS', 'DATABASE_URL'])
 @pytest.mark.parametrize('value', [None, ''])
 def test_deployed_environments_require_variables(module, name, value):
     variables = REQUIRED | {name: value}
@@ -82,6 +84,26 @@ def test_deployed_environments_require_variables(module, name, value):
 
     assert process.returncode != 0
     assert f'ImproperlyConfigured: Set {name}, required on a deployed server' in process.stderr
+
+
+@pytest.mark.parametrize('module', DEPLOYED)
+def test_deployed_environments_list_every_missing_variable(module):
+    process = run_settings('None', module)
+
+    assert process.returncode != 0
+    assert 'Set SECRET_KEY, ALLOWED_HOSTS and DATABASE_URL, required on a deployed server' in process.stderr
+
+
+@pytest.mark.parametrize('module', DEPLOYED)
+def test_deployed_environments_use_the_database_url(module):
+    database = load_settings('settings.DATABASES["default"]["ENGINE"]', module, **REQUIRED)
+
+    assert database == 'django.db.backends.postgresql'
+
+
+@pytest.mark.parametrize('module', ['local', 'test'])
+def test_local_environments_default_to_sqlite(module):
+    assert load_settings('settings.DATABASES["default"]["ENGINE"]', module) == 'django.db.backends.sqlite3'
 
 
 @pytest.mark.parametrize('path', ['manage.py', 'conf/wsgi.py', 'conf/celery.py'])

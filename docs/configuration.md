@@ -11,7 +11,7 @@ Settings are in `conf/settings/` and are read from environment variables with [d
 | `conf.settings.local` | Your machine | Emails printed, django-extensions, error page previews, built-in secret key |
 | `conf.settings.development` | A shared development server | `production`, plus django-extensions and error page previews |
 | `conf.settings.test` | pytest, which selects it itself | Built-in secret key |
-| `conf.settings.production` | Real users. **The default** | Requires `SECRET_KEY` and `ALLOWED_HOSTS`, and uses HTTPS |
+| `conf.settings.production` | Real users. **The default** | Requires `SECRET_KEY`, `ALLOWED_HOSTS` and `DATABASE_URL`, and uses HTTPS |
 
 `base.py` holds everything shared and is not selected directly. Put a value that changes between deploys in a variable, not in a module. A `qa` or staging server uses `production`, with `ENV=qa`.
 
@@ -35,7 +35,7 @@ Start them from `.env.example` and `.env.docker.example`. Both files are ignored
 | `SECRET_KEY` | insecure value in `local` and `test` | Signing key. **Required in `development` and `production`** |
 | `ALLOWED_HOSTS` | empty | Host names the site may serve. **Required in `development` and `production`** |
 | `CSRF_TRUSTED_ORIGINS` | empty | Origins trusted for form posts, with scheme |
-| `DATABASE_URL` | `sqlite:///db.sqlite3` | See [Database](database.md) |
+| `DATABASE_URL` | `sqlite:///db.sqlite3` in `local` and `test` | See [Database](database.md). **Required in `development` and `production`** |
 | `LANGUAGE_CODE` | `en-us` | Default language |
 | `TIMEZONE` | `UTC` | Time zone name, such as `America/Santiago` |
 | `USE_I18N` | `on` | Translations |
