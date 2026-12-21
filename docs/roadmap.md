@@ -4,11 +4,11 @@ Improvements to work on gradually. Each item has an ID, so it can become a task 
 
 **Priority:** P1 is a bug or security risk, P2 is part of the template's intended scope, P3 is nice to have.
 
-The findings come from reading the code (December 2026). The tests were not run while writing the list.
+The findings come from reading the code (December 2026). The twelve-factor audit was checked again against the code on 2026-12-21, running the settings to confirm each claim.
 
 ## Suggested order
 
-1. Fix the bugs (`BUG`).
+1. Fix the bugs (`BUG`) and the P1 gaps such as `FAC-10`.
 2. Add CI and fill the test gaps (`TEST`), so later changes are checked.
 3. Split the settings (`CONF`).
 4. Storage, security, production and twelve-factor gaps (`STOR`, `SEC`, `PROD`, `FAC`).
@@ -93,11 +93,11 @@ Run them with `make test`. See [Development](development.md#tests) for running a
 
 ## Production and Docker
 
-- [ ] **PROD-1 (P2)** Multi-stage `Dockerfile` without development dependencies or build tools, running Gunicorn.
-- [ ] **PROD-2 (P2)** Separate Compose files for development and production, with PostgreSQL, health checks and pinned image versions.
+- [ ] **PROD-1 (P2)** Multi-stage `Dockerfile` without development dependencies or build tools, running Gunicorn. Pin the base image (`python:3.14` floats).
+- [ ] **PROD-2 (P2)** Separate Compose files for development and production, with PostgreSQL, health checks and pinned image versions (`redis` has no tag today).
 - [ ] **PROD-3 (P2)** Use `nginx/default.conf` with correct paths, or remove it and its README mention.
 - [ ] **PROD-4 (P2)** Add a health check endpoint.
-- [ ] **PROD-5 (P2)** Log to the console in production, and make file logging optional.
+- [ ] **PROD-5 (P2)** Log to the console in production, and make file logging optional. Today a missing `logs/` folder (or an unwritable `LOGS_ROOT`) stops Django from starting: "Unable to configure handler 'file'".
 - [ ] **PROD-6 (P2)** Sentry: configure release, sample rate and personal data, and include Celery.
 - [x] **PROD-7 (P1)** Replace `celery_autoreload`, which kills every `bin/celery` process on the machine. Give production a plain worker command.
 - [ ] **PROD-8 (P3)** Celery: result backend, time limits, retries and scheduled tasks with Celery Beat.
@@ -138,14 +138,14 @@ Audit against [The Twelve-Factor App](https://12factor.net/), from reading the c
 | I. Codebase | Met | Each project started from the template needs its own repository, as the README says | None |
 | II. Dependencies | Mostly met | Declared and locked with uv. The host also needs `make`, and the image installs system packages nothing uses | FAC-1, PROD-1, DX-4 |
 | III. Config | Partly met | Credentials read from a file, behaviour grouped by settings module | STOR-4, FAC-2 |
-| IV. Backing services | Mostly met | Database, broker, email and Sentry come from variables. There is no cache service, and storage cannot be swapped by configuration | SEC-3, STOR-1, STOR-2 |
-| V. Build, release, run | Not met | No production build, release step or release ID. Containers run the mounted source | PROD-1, FAC-3, FAC-4 |
-| VI. Processes | Partly met | Sessions are in the database, but uploads and logs go to local disk and rate limits to process memory | STOR-1, STOR-2, SEC-3, PROD-5 |
+| IV. Backing services | Mostly met | Database, broker, email and Sentry come from variables. There is no cache service, and storage cannot be swapped by configuration. Production falls back to a SQLite file when `DATABASE_URL` is missing | FAC-10, SEC-3, STOR-1, STOR-2 |
+| V. Build, release, run | Not met | CI builds the image but nothing tags or publishes it, and there is no release step or release ID. Containers run the mounted source | PROD-1, FAC-3, FAC-4 |
+| VI. Processes | Partly met | Sessions are in the database, but uploads and logs go to local disk and rate limits to process memory (`LocMemCache`). The SQLite fallback in production adds state that is lost with the container | FAC-10, STOR-1, STOR-2, SEC-3, PROD-5 |
 | VII. Port binding | Mostly met | Gunicorn serves HTTP itself, but the port is fixed at 8000 | FAC-5 |
 | VIII. Concurrency | Partly met | Web and worker are separate, but their process counts cannot be configured | FAC-6, PROD-2 |
 | IX. Disposability | Not met | Tasks have no policy for interruption | FAC-7, FAC-8 |
-| X. Dev/prod parity | Partly met | SQLite can stand in for PostgreSQL, tasks can run without a broker, and image versions float | FAC-9, PROD-2, DX-1 |
-| XI. Logs | Not met | The app writes and rotates its own log file | PROD-5 |
+| X. Dev/prod parity | Partly met | SQLite can stand in for PostgreSQL, tasks can run without a broker, and image versions float. CI (DX-1) tests only on SQLite | FAC-9, PROD-2, TEST-8 |
+| XI. Logs | Not met | The app writes and rotates its own log file in every environment, and fails to start without the folder | PROD-5 |
 | XII. Admin processes | Mostly met | Management commands use the same code and settings, but migrations run as part of starting the web server | FAC-4 |
 
 - [ ] **FAC-1 (P3)** Remove system packages the image does not need, such as `git` and the SAML libraries.
@@ -156,7 +156,8 @@ Audit against [The Twelve-Factor App](https://12factor.net/), from reading the c
 - [ ] **FAC-6 (P2)** Set Gunicorn workers and Celery concurrency from variables.
 - [ ] **FAC-7 (P2)** Make tasks safe to run twice, and configure late acknowledgement and time limits so an interrupted task returns to the queue.
 - [ ] **FAC-8 (P2)** Start processes directly in containers, not through `make`, and check that each one shuts down cleanly on `SIGTERM`.
-- [ ] **FAC-9 (P2)** Use PostgreSQL and Redis in development and tests, with the same major versions as production.
+- [ ] **FAC-9 (P2)** Use PostgreSQL and Redis in development and tests, with the same major versions as production, including the CI jobs.
+- [x] **FAC-10 (P1)** Make production require `DATABASE_URL`, as it already requires `SECRET_KEY` and `ALLOWED_HOSTS`. Without it, `conf.settings.production` uses `db.sqlite3` inside the container, and the data disappears with it.
 
 ## License
 

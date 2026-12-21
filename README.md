@@ -8,7 +8,7 @@ A starting point for web projects built with Django 6.1 and Python 3.14: email-b
 | --- | --- | --- |
 | Accounts | Custom user model that signs in by email, with django-allauth for signup, email verification, password reset and session management | [Users and admin](docs/users-and-admin.md) |
 | Admin and groups | Custom admin site, optionally behind the allauth login | [Users and admin](docs/users-and-admin.md) |
-| Database | PostgreSQL through `DATABASE_URL`, SQLite when it is not set | [Database](docs/database.md) |
+| Database | PostgreSQL through `DATABASE_URL`, SQLite when it is not set on a local machine | [Database](docs/database.md) |
 | Background tasks | Celery with Redis as the broker | [Celery](docs/celery.md) |
 | Static and media files | Local folders or Google Cloud Storage | [Static and media files](docs/static-and-media.md) |
 | Templates | Bootstrap 5 layouts, including restyled account pages and error pages | [Templates](docs/templates.md) |
