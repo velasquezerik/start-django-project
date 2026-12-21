@@ -2,6 +2,10 @@
 
 ## Pending
 
+## 2026-12-21 · feat/rename-project
+
+- Add `scripts/rename_project.py` and `make rename NAME="..."` to rename a project started from the template, with tests and documentation (DX-6).
+
 ## 2026-12-21 · chore/ci-and-cleanup
 
 - Add GitHub Actions CI (`.github/workflows/ci.yml`): flake8 and isort, pytest, migration check and Docker build (DX-1).

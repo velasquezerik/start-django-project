@@ -7,7 +7,7 @@ RUN = uv run $(if $(wildcard .env),--env-file .env)
 endif
 MANAGE = $(RUN) python manage.py
 
-.PHONY: install migrate makemigrations runserver prod-server celery prod-celery test-celery shell createsuperuser static test lint isort
+.PHONY: install migrate makemigrations runserver prod-server celery prod-celery test-celery shell createsuperuser static test lint isort rename
 
 install:
 	uv sync
@@ -50,3 +50,8 @@ lint:
 
 isort:
 	uv run isort .
+
+# Rename a project started from the template: make rename NAME="My Shop" [SLUG=my-shop]
+rename:
+	@test -n "$(NAME)" || { echo 'Usage: make rename NAME="My Shop" [SLUG=my-shop]'; exit 1; }
+	python3 scripts/rename_project.py "$(NAME)" $(if $(SLUG),--slug "$(SLUG)")

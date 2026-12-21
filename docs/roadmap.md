@@ -126,7 +126,7 @@ Run them with `make test`. See [Development](development.md#tests) for running a
 - [ ] **DX-3 (P2)** Automatic dependency updates with Dependabot or Renovate.
 - [x] **DX-4 (P3)** Remove unused packages (`django-imagekit`, `pillow`, `django-webpack-loader`) and `django-debug-toolbar`, which was never configured.
 - [x] **DX-5 (P3)** Remove the obsolete `default_app_config` and leftover boilerplate, such as the wrong help text in `test_celery`.
-- [ ] **DX-6 (P3)** A command that renames a new project (brand, package name, image names).
+- [x] **DX-6 (P3)** A command that renames a new project (brand, package name, image names): `make rename NAME="My Shop"`.
 - [x] **DX-7 (P2)** Print development emails as readable text, so that links can be copied.
 
 ## Twelve-factor compliance
