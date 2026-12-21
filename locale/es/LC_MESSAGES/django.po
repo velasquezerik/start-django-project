@@ -1,0 +1,112 @@
+# Spanish translations of this project's own text. allauth and Django bring their own.
+# After editing, run `make compilemessages`.
+msgid ""
+msgstr ""
+"Project-Id-Version: start-django-project\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-21 21:48+0000\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: apps/users/admin.py
+msgid "Information"
+msgstr "Información"
+
+#: apps/users/admin.py
+msgid "Permissions"
+msgstr "Permisos"
+
+#: apps/users/admin.py
+msgid "Important dates"
+msgstr "Fechas importantes"
+
+#: templates/403.html
+msgid "Permission denied"
+msgstr "Permiso denegado"
+
+#: templates/403.html
+msgid ""
+"You don't have permission to view this page. If you think you should, sign "
+"in with another account."
+msgstr ""
+"No tienes permiso para ver esta página. Si crees que deberías tenerlo, "
+"inicia sesión con otra cuenta."
+
+#: templates/404.html
+msgid "Page not found"
+msgstr "Página no encontrada"
+
+#: templates/404.html
+msgid "The page you are looking for does not exist or has moved."
+msgstr "La página que buscas no existe o ha cambiado de lugar."
+
+#: templates/429.html
+msgid "Too many requests"
+msgstr "Demasiadas solicitudes"
+
+#: templates/429.html
+msgid ""
+"You have made too many requests in a short time. Wait a few minutes and try "
+"again."
+msgstr ""
+"Has hecho demasiadas solicitudes en poco tiempo. Espera unos minutos e "
+"inténtalo de nuevo."
+
+#: templates/allauth/layouts/manage.html
+msgid "Account"
+msgstr "Cuenta"
+
+#: templates/allauth/layouts/manage.html
+msgid "Change Email"
+msgstr "Cambiar correo electrónico"
+
+#: templates/allauth/layouts/manage.html
+msgid "Change Password"
+msgstr "Cambiar contraseña"
+
+#: templates/allauth/layouts/manage.html
+msgid "Third-Party Accounts"
+msgstr "Cuentas de terceros"
+
+#: templates/allauth/layouts/manage.html
+msgid "Two-Factor Authentication"
+msgstr "Autenticación en dos pasos"
+
+#: templates/allauth/layouts/manage.html
+msgid "Sessions"
+msgstr "Sesiones"
+
+#: templates/error.html
+msgid "Back to the home page"
+msgstr "Volver a la página de inicio"
+
+#: templates/index.html
+msgid "Home Page"
+msgstr "Inicio"
+
+#: templates/index.html
+msgid "Welcome to your new project."
+msgstr "Te damos la bienvenida a tu nuevo proyecto."
+
+#: templates/partials/navbar.html
+msgid "Toggle navigation"
+msgstr "Mostrar u ocultar la navegación"
+
+#: templates/partials/navbar.html
+msgid "Manage Account"
+msgstr "Administrar cuenta"
+
+#: templates/partials/navbar.html
+msgid "Sign Out"
+msgstr "Cerrar sesión"
+
+#: templates/partials/navbar.html
+msgid "Sign In"
+msgstr "Iniciar sesión"
+
+#: templates/partials/navbar.html
+msgid "Sign Up"
+msgstr "Registrarse"

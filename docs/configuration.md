@@ -36,7 +36,7 @@ Start them from `.env.example` and `.env.docker.example`. Both files are ignored
 | `ALLOWED_HOSTS` | empty | Host names the site may serve. **Required in `development` and `production`** |
 | `CSRF_TRUSTED_ORIGINS` | empty | Origins trusted for form posts, with scheme |
 | `DATABASE_URL` | `sqlite:///db.sqlite3` in `local` and `test` | See [Database](database.md). **Required in `development` and `production`** |
-| `LANGUAGE_CODE` | `en-us` | Default language |
+| `LANGUAGE_CODE` | `en-us` | Language used when the browser's does not match `LANGUAGES` (English and Spanish). See [Translations](templates.md#translations) |
 | `TIMEZONE` | `UTC` | Time zone name, such as `America/Santiago` |
 | `USE_I18N` | `on` | Translations |
 | `USE_TZ` | `on` | Time zone aware dates |

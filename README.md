@@ -11,7 +11,7 @@ A starting point for web projects built with Django 6.1 and Python 3.14: email-b
 | Database | PostgreSQL through `DATABASE_URL`, SQLite when it is not set on a local machine | [Database](docs/database.md) |
 | Background tasks | Celery with Redis as the broker | [Celery](docs/celery.md) |
 | Static and media files | Local folders or Google Cloud Storage | [Static and media files](docs/static-and-media.md) |
-| Templates | Bootstrap 5 layouts, including restyled account pages and error pages | [Templates](docs/templates.md) |
+| Templates | Bootstrap 5 layouts that adapt to small screens and to dark mode, with restyled account pages and error pages; English and Spanish | [Templates](docs/templates.md) |
 | Logging and errors | Console and rotating log file, optional Sentry | [Logging and Sentry](docs/logging-and-sentry.md) |
 | Tooling | uv, pytest, flake8, isort, Docker Compose | [Development](docs/development.md), [Docker](docs/docker.md) |
 

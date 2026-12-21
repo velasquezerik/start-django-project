@@ -2,6 +2,7 @@ from allauth.account.models import EmailAddress
 from django.contrib import admin
 from django.contrib.auth import models as base_models
 from django.contrib.auth.admin import UserAdmin as CoreUserAdmin
+from django.utils.translation import gettext_lazy as _
 
 from . import models
 
@@ -25,9 +26,9 @@ class UserAdmin(CoreUserAdmin):
 
     fieldsets = (
         (None, {"fields": ("email", "password")}),
-        ("Information", {"fields": ("first_name", "last_name")}),
-        ("Permissions", {"fields": ("is_active", "is_staff", "is_superuser", "groups", "user_permissions")}),
-        ("Important dates", {"fields": ("last_login", "date_joined")}),
+        (_("Information"), {"fields": ("first_name", "last_name")}),
+        (_("Permissions"), {"fields": ("is_active", "is_staff", "is_superuser", "groups", "user_permissions")}),
+        (_("Important dates"), {"fields": ("last_login", "date_joined")}),
     )
 
     add_fieldsets = ((None, {"fields": ["email", "first_name", "last_name", "password1", "password2"]}),)

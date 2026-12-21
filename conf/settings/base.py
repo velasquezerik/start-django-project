@@ -30,8 +30,10 @@ USE_I18N = env('USE_I18N', default=True)
 USE_TZ = env('USE_TZ', default=True)
 LANGUAGES = [
     ("en-us", "English"),
-    ("es", "Spanish"),
+    ("es", "Español"),
 ]
+# Translations of this project's own text; allauth and Django bring their own
+LOCALE_PATHS = [root_path('locale')]
 
 # -----------------------------------------------------------------------------
 # Emails
@@ -117,6 +119,8 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
+    # Picks the language from the browser, after the session and before the URLs are resolved
+    'django.middleware.locale.LocaleMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',

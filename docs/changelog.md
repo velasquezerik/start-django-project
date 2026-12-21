@@ -2,6 +2,14 @@
 
 ## Pending
 
+## 2026-12-21 · feat/templates-ui
+
+- Make the account menu stack above the page on small screens, and add a dark mode that follows the system (`data-bs-theme` set from `prefers-color-scheme`), replacing `bg-white` with `bg-body` (UI-7).
+- Add `LocaleMiddleware` and `LOCALE_PATHS`, mark the text of the templates and the admin fieldsets for translation, add the Spanish catalog (`locale/es`, `.po` and `.mo`), the `make messages` and `make compilemessages` targets, and tests (UI-8). The home page text no longer includes the project name, so `make rename` edits only the title and heading.
+- Move the navigation bar and the messages loop into `templates/partials/navbar.html` and `templates/partials/messages.html`, replacing three copies of the loop (UI-5). `make rename` now edits the brand in the navbar partial.
+- Rewrite the error pages: `error.html` shows the code, a title, an explanation and a link home for 403, 404 and 429, which are one-line wrappers; `500.html` is standalone HTML that does not extend `base.html`; remove `error_base.html` (UI-6).
+- Delete the 77 files in `templates/account/` and `templates/usersessions/` that were byte-for-byte copies of allauth's own (38 of them HTML), so `templates/` holds only real customizations and allauth upgrades apply on their own (UI-4).
+
 ## 2026-12-21 · fix/require-database-url
 
 - Make the `production` and `development` settings require `DATABASE_URL`, so they no longer fall back to a SQLite file inside the container, with tests and documentation (FAC-10).

@@ -7,7 +7,7 @@ import pytest
 ROOT = Path(__file__).resolve().parent.parent
 FILES = [
     'pyproject.toml', 'docker-compose.yml', 'README.md', 'conf/admin.py',
-    'templates/base.html', 'templates/index.html',
+    'templates/partials/navbar.html', 'templates/index.html',
 ]
 
 spec = importlib.util.spec_from_file_location('rename_project', ROOT / 'scripts' / 'rename_project.py')
@@ -40,10 +40,10 @@ def test_rename_updates_every_place(project):
     compose = read(project, 'docker-compose.yml')
     assert 'image: my-shop-web' in compose and 'image: my-shop-worker' in compose
     assert 'image: redis' in compose
-    assert '<a class="navbar-brand" href="/">My Shop</a>' in read(project, 'templates/base.html')
+    assert '<a class="navbar-brand" href="/">My Shop</a>' in read(project, 'templates/partials/navbar.html')
     index = read(project, 'templates/index.html')
-    assert '{% block head_title %}My Shop | Home Page{% endblock head_title %}' in index
-    assert '<h1>My Shop</h1>' in index and '<p>Welcome to My Shop.</p>' in index
+    assert '{% block head_title %}My Shop | {% translate "Home Page" %}{% endblock head_title %}' in index
+    assert '<h1>My Shop</h1>' in index
     assert 'site_header = "My Shop admin"' in read(project, 'conf/admin.py')
     assert read(project, 'README.md').startswith('# My Shop\n')
 

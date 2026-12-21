@@ -7,7 +7,7 @@ RUN = uv run $(if $(wildcard .env),--env-file .env)
 endif
 MANAGE = $(RUN) python manage.py
 
-.PHONY: install migrate makemigrations runserver prod-server celery prod-celery test-celery shell createsuperuser static test lint isort rename
+.PHONY: install migrate makemigrations runserver prod-server celery prod-celery test-celery shell createsuperuser static test lint isort rename messages compilemessages
 
 install:
 	uv sync
@@ -50,6 +50,14 @@ lint:
 
 isort:
 	uv run isort .
+
+# Update the .po files with the text marked for translation. Needs GNU gettext
+messages:
+	$(MANAGE) makemessages --all --add-location=file --ignore ".venv"
+
+# Compile the .po files into the .mo files that Django reads. Commit both
+compilemessages:
+	$(MANAGE) compilemessages --ignore ".venv"
 
 # Rename a project started from the template: make rename NAME="My Shop" [SLUG=my-shop]
 rename:

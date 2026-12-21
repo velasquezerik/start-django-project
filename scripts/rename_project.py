@@ -47,10 +47,10 @@ def edits(name, slug):
     yield 'pyproject.toml', r'(?m)^(description = )".*"$', rf'\g<1>{quoted}', True
     yield 'docker-compose.yml', r'(?m)^(  web:\n    image: ).+$', rf'\g<1>{slug}-web', False
     yield 'docker-compose.yml', r'(?m)^(  worker:\n    image: ).+$', rf'\g<1>{slug}-worker', False
-    yield 'templates/base.html', r'(<a class="navbar-brand" href="/">)[^<]*(</a>)', rf'\g<1>{text}\g<2>', False
-    yield 'templates/index.html', r'(\{% block head_title %})[^|{]*( \| Home Page)', rf'\g<1>{text}\g<2>', False
+    brand = r'(<a class="navbar-brand" href="/">)[^<]*(</a>)'
+    yield 'templates/partials/navbar.html', brand, rf'\g<1>{text}\g<2>', False
+    yield 'templates/index.html', r'(\{% block head_title %})[^|{]*( \| )', rf'\g<1>{text}\g<2>', False
     yield 'templates/index.html', r'(<h1>)[^<]*(</h1>)', rf'\g<1>{text}\g<2>', False
-    yield 'templates/index.html', r'(<p>Welcome to )[^<]*(</p>)', rf'\g<1>{text}.\g<2>', False
     for attribute in ('site_title', 'site_header', 'index_title'):
         yield 'conf/admin.py', rf'(?m)^(    {attribute} = ).*$', rf'\g<1>{admin}', False
     yield 'README.md', r'\A# .*', rf'# {text}', False

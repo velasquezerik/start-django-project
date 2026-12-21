@@ -1,7 +1,1 @@
-{% extends "error_base.html" %}
-
-{% block head_title %}Error 429{% endblock head_title %}
-
-{% block error_body %}
-  <h1>Error 429</h1>
-{% endblock error_body %}
+{% include "error.html" with code=429 title=_("Too many requests") message=_("You have made too many requests in a short time. Wait a few minutes and try again.") %}
