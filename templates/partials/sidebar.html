@@ -1,0 +1,72 @@
+{% load i18n %}
+<aside class="app-sidebar bg-body-secondary shadow" data-bs-theme="dark">
+    <div class="sidebar-brand">
+        <a class="brand-link" href="/">
+            <span class="brand-text fw-light">{% include "partials/brand.html" %}</span>
+        </a>
+    </div>
+    <div class="sidebar-wrapper">
+        <nav class="mt-2">
+            <ul class="nav sidebar-menu flex-column">
+                <li class="nav-item">
+                    <a class="nav-link{% if request.path == '/' %} active{% endif %}" href="/">
+                        <i class="nav-icon bi bi-house" aria-hidden="true"></i>
+                        <p>{% translate "Home" %}</p>
+                    </a>
+                </li>
+                {% if user.is_authenticated %}
+                    <li class="nav-header text-uppercase">{% translate "Account" %}</li>
+                    {% url 'account_email' as email_url_ %}
+                    {% if email_url_ %}
+                        <li class="nav-item">
+                            <a class="nav-link{% if request.path == email_url_ %} active{% endif %}" href="{{ email_url_ }}">
+                                <i class="nav-icon bi bi-envelope" aria-hidden="true"></i>
+                                <p>{% translate "Change Email" %}</p>
+                            </a>
+                        </li>
+                    {% endif %}
+                    {% url 'account_change_password' as change_password_url_ %}
+                    {% if change_password_url_ %}
+                        <li class="nav-item">
+                            <a class="nav-link{% if request.path == change_password_url_ %} active{% endif %}"
+                               href="{{ change_password_url_ }}">
+                                <i class="nav-icon bi bi-key" aria-hidden="true"></i>
+                                <p>{% translate "Change Password" %}</p>
+                            </a>
+                        </li>
+                    {% endif %}
+                    {% url 'socialaccount_connections' as connections_url_ %}
+                    {% if connections_url_ %}
+                        <li class="nav-item">
+                            <a class="nav-link{% if request.path == connections_url_ %} active{% endif %}"
+                               href="{{ connections_url_ }}">
+                                <i class="nav-icon bi bi-share" aria-hidden="true"></i>
+                                <p>{% translate "Third-Party Accounts" %}</p>
+                            </a>
+                        </li>
+                    {% endif %}
+                    {% url 'mfa_index' as mfa_index_url_ %}
+                    {% if mfa_index_url_ %}
+                        <li class="nav-item">
+                            <a class="nav-link{% if request.path == mfa_index_url_ %} active{% endif %}"
+                               href="{{ mfa_index_url_ }}">
+                                <i class="nav-icon bi bi-shield-lock" aria-hidden="true"></i>
+                                <p>{% translate "Two-Factor Authentication" %}</p>
+                            </a>
+                        </li>
+                    {% endif %}
+                    {% url 'usersessions_list' as usersessions_list_url_ %}
+                    {% if usersessions_list_url_ %}
+                        <li class="nav-item">
+                            <a class="nav-link{% if request.path == usersessions_list_url_ %} active{% endif %}"
+                               href="{{ usersessions_list_url_ }}">
+                                <i class="nav-icon bi bi-pc-display" aria-hidden="true"></i>
+                                <p>{% translate "Sessions" %}</p>
+                            </a>
+                        </li>
+                    {% endif %}
+                {% endif %}
+            </ul>
+        </nav>
+    </div>
+</aside>

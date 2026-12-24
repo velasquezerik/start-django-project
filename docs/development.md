@@ -56,7 +56,7 @@ The name is the text people see; the slug is the package name and Docker image p
 | --- | --- |
 | `pyproject.toml` | `name` (the slug) and `description`; `uv lock` then updates `uv.lock` |
 | `docker-compose.yml` | Image names `<slug>-web` and `<slug>-worker` |
-| `templates/partials/navbar.html` | Navigation bar brand |
+| `templates/partials/brand.html` | Brand in the sidebar, sign-in pages and footer |
 | `templates/index.html` | Page title and heading |
 | `conf/admin.py` | Admin site title, header and index title (`My Shop admin`) |
 | `README.md` | First heading |

@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: start-django-project\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 21:48+0000\n"
+"POT-Creation-Date: 2026-12-24 13:19+0000\n"
 "Language: es\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -55,30 +55,6 @@ msgstr ""
 "Has hecho demasiadas solicitudes en poco tiempo. Espera unos minutos e "
 "inténtalo de nuevo."
 
-#: templates/allauth/layouts/manage.html
-msgid "Account"
-msgstr "Cuenta"
-
-#: templates/allauth/layouts/manage.html
-msgid "Change Email"
-msgstr "Cambiar correo electrónico"
-
-#: templates/allauth/layouts/manage.html
-msgid "Change Password"
-msgstr "Cambiar contraseña"
-
-#: templates/allauth/layouts/manage.html
-msgid "Third-Party Accounts"
-msgstr "Cuentas de terceros"
-
-#: templates/allauth/layouts/manage.html
-msgid "Two-Factor Authentication"
-msgstr "Autenticación en dos pasos"
-
-#: templates/allauth/layouts/manage.html
-msgid "Sessions"
-msgstr "Sesiones"
-
 #: templates/error.html
 msgid "Back to the home page"
 msgstr "Volver a la página de inicio"
@@ -110,3 +86,31 @@ msgstr "Iniciar sesión"
 #: templates/partials/navbar.html
 msgid "Sign Up"
 msgstr "Registrarse"
+
+#: templates/partials/sidebar.html
+msgid "Home"
+msgstr "Inicio"
+
+#: templates/partials/sidebar.html
+msgid "Account"
+msgstr "Cuenta"
+
+#: templates/partials/sidebar.html
+msgid "Change Email"
+msgstr "Cambiar correo electrónico"
+
+#: templates/partials/sidebar.html
+msgid "Change Password"
+msgstr "Cambiar contraseña"
+
+#: templates/partials/sidebar.html
+msgid "Third-Party Accounts"
+msgstr "Cuentas de terceros"
+
+#: templates/partials/sidebar.html
+msgid "Two-Factor Authentication"
+msgstr "Autenticación en dos pasos"
+
+#: templates/partials/sidebar.html
+msgid "Sessions"
+msgstr "Sesiones"
