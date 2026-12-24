@@ -2,6 +2,10 @@
 
 ## Pending
 
+## 2026-12-24 · feat/brand-settings
+
+- Add `BRAND_NAME`, `BRAND_LOGO`, `BRAND_FAVICON` and `BRAND_COLOR`, so each project can set its brand in one place. The default name is now "Start Django" everywhere, including the admin, and `make rename` changes it in `conf/settings/base.py` (UI-10).
+
 ## 2026-12-24 · feat/adminlte-ui
 
 - Restyle the pages with AdminLTE 4.10.5, loaded from jsDelivr with integrity hashes: an app shell with a top bar and sidebar, a centered card for the sign-in pages, AdminLTE's color mode and a matching `500.html`. The account menu moves into the sidebar, and `make rename` now edits `templates/partials/brand.html` (UI-9).

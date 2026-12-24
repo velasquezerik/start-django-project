@@ -15,7 +15,7 @@ SMTP = 'django.core.mail.backends.smtp.EmailBackend'
 # Variables of the current shell that would change what is being tested
 ISOLATED = (
     'DJANGO_SETTINGS_MODULE', 'DEBUG', 'ENV', 'SECRET_KEY', 'ALLOWED_HOSTS', 'DATABASE_URL', 'EMAIL_', 'SECURE_',
-    'SESSION_COOKIE_', 'CSRF_', 'USE_X_',
+    'SESSION_COOKIE_', 'CSRF_', 'USE_X_', 'BRAND_',
 )
 DEPLOYED = ['development', 'production']
 REQUIRED = {
@@ -167,3 +167,10 @@ def test_https_settings_come_from_the_environment():
 
 def test_logout_on_get_is_off_by_default():
     assert load_settings('settings.ACCOUNT_LOGOUT_ON_GET', 'local') is False
+
+
+def test_brand_color_must_be_a_hex_color():
+    process = run_settings('settings.BRAND_COLOR', 'local', BRAND_COLOR='red; }')
+
+    assert process.returncode != 0
+    assert 'BRAND_COLOR must look like' in process.stderr

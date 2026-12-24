@@ -1,11 +1,11 @@
 {% extends "base.html" %}
 {% load i18n %}
-{% block head_title %}Start Django | {% translate "Home Page" %}{% endblock head_title %}
+{% block head_title %}{{ brand.name }} | {% translate "Home Page" %}{% endblock head_title %}
 
 {% block content %}
 <div class="card">
     <div class="card-body">
-        <h1>Start Django</h1>
+        <h1>{{ brand.name }}</h1>
         <p class="mb-0">{% translate "Welcome to your new project." %}</p>
     </div>
 </div>

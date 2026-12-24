@@ -13,7 +13,8 @@ curl -sS URL | openssl dgst -sha384 -binary | openssl base64 -A
 | `templates/base.html` | Page shell: top bar, sidebar, content and footer |
 | `templates/partials/navbar.html` | Top bar, with the menu button and the sign-in and account buttons |
 | `templates/partials/sidebar.html` | Side menu. It marks the current page from its address |
-| `templates/partials/brand.html` | Project name, shown in the sidebar, sign-in pages and footer |
+| `templates/partials/brand.html` | Logo and name, shown in the sidebar and sign-in pages |
+| `templates/partials/brand_style.html` | Styles that apply `BRAND_COLOR` |
 | `templates/partials/messages.html` | Django messages drawn as alerts, included by `base.html` and the sign-in layout |
 | `templates/index.html` | Home page |
 | `templates/allauth/layouts/entrance.html` | Signup, sign in and similar pages: a centered card without the app shell |
@@ -37,6 +38,14 @@ To change how account pages look, edit the elements or layouts. The account page
 
 With the local and development settings you can preview the error pages at `/error/403/`, `/error/404/`, `/error/429/` and `/error/500/`.
 
+## Brand
+
+The name, logo, favicon and main color come from the `BRAND_*` settings (see [Configuration](configuration.md#brand)). Templates read them as `brand.name`, `brand.logo` and `brand.favicon`.
+
+Put a logo or favicon in `apps/misc/static/img/` and name it `img/<file>`. Like other local static files, they are not served in production yet (STOR-5 in the [roadmap](roadmap.md)).
+
+`BRAND_COLOR` picks black or white text on buttons for you. It is also used for links, so a very light color is hard to read as text on a light background. The Django admin and `500.html` keep their own colors.
+
 ## Small screens and dark mode
 
 The sidebar is hidden on small screens, below the `lg` breakpoint, and the button in the top bar opens it.
@@ -53,4 +62,4 @@ The site is in English and Spanish. `LocaleMiddleware` picks the language from t
 - `500.html` is plain HTML in English only, so that it never depends on the app. Model field names and the constraint message in `apps/users/models.py` are not marked, because changing them needs a migration.
 - There is no language switcher. To add one, enable `path("i18n/", include("django.conf.urls.i18n"))` in `conf/urls.py` and post to it from the top bar.
 
-The layout links to `img/favicon.png`. The one in `apps/misc/static/img/` is a placeholder, so replace it with your own.
+The default favicon is `img/favicon.png`. The one in `apps/misc/static/img/` is a placeholder, so replace it with your own.

@@ -48,6 +48,17 @@ Start them from `.env.example` and `.env.docker.example`. Both files are ignored
 | `LOGIN_URL` | `/accounts/login/` | Where to send users who must sign in |
 | `LOGIN_REDIRECT_URL` | `/` | Where to go after signing in |
 
+### Brand
+
+A brand belongs to the project rather than to a deploy, so set its defaults in `conf/settings/base.py`. The variables override them.
+
+| Name | Default | Description |
+| --- | --- | --- |
+| `BRAND_NAME` | `Start Django` | Name in the sidebar, sign-in pages, footer, home page and admin. Set by `make rename` |
+| `BRAND_LOGO` | empty | Static file, such as `img/logo.png`, or URL of a logo shown next to the name |
+| `BRAND_FAVICON` | `img/favicon.png` | Static file or URL of the favicon |
+| `BRAND_COLOR` | empty (AdminLTE's blue) | Main color as `#rrggbb`: buttons, links, focus, checked boxes and the current menu item. In `.env`, keep it in quotes |
+
 ### HTTPS
 
 | Name | Default | Description |
