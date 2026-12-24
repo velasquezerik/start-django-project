@@ -1,0 +1,67 @@
+{# BRAND_COLOR over AdminLTE's blue, which its stylesheet repeats in each component #}
+{% with c=brand.colors %}
+<style>
+    :root, [data-bs-theme="light"] {
+        --bs-primary: {{ c.base.hex }};
+        --bs-primary-rgb: {{ c.base.rgb }};
+        --bs-link-color: {{ c.base.hex }};
+        --bs-link-color-rgb: {{ c.base.rgb }};
+        --bs-link-hover-color: {{ c.hover.hex }};
+        --bs-link-hover-color-rgb: {{ c.hover.rgb }};
+        --bs-focus-ring-color: rgba({{ c.base.rgb }}, .25);
+    }
+    [data-bs-theme="dark"] {
+        --bs-link-color: {{ c.dark_link.hex }};
+        --bs-link-color-rgb: {{ c.dark_link.rgb }};
+        --bs-link-hover-color: {{ c.dark_link_hover.hex }};
+        --bs-link-hover-color-rgb: {{ c.dark_link_hover.rgb }};
+    }
+    .btn-primary {
+        --bs-btn-color: {{ c.text }};
+        --bs-btn-bg: {{ c.base.hex }};
+        --bs-btn-border-color: {{ c.base.hex }};
+        --bs-btn-hover-color: {{ c.text }};
+        --bs-btn-hover-bg: {{ c.hover.hex }};
+        --bs-btn-hover-border-color: {{ c.hover.hex }};
+        --bs-btn-active-color: {{ c.text }};
+        --bs-btn-active-bg: {{ c.hover.hex }};
+        --bs-btn-active-border-color: {{ c.hover.hex }};
+        --bs-btn-disabled-color: {{ c.text }};
+        --bs-btn-disabled-bg: {{ c.base.hex }};
+        --bs-btn-disabled-border-color: {{ c.base.hex }};
+        --bs-btn-focus-shadow-rgb: {{ c.base.rgb }};
+    }
+    .btn-outline-primary {
+        --bs-btn-color: {{ c.base.hex }};
+        --bs-btn-border-color: {{ c.base.hex }};
+        --bs-btn-hover-color: {{ c.text }};
+        --bs-btn-hover-bg: {{ c.base.hex }};
+        --bs-btn-hover-border-color: {{ c.base.hex }};
+        --bs-btn-active-color: {{ c.text }};
+        --bs-btn-active-bg: {{ c.base.hex }};
+        --bs-btn-active-border-color: {{ c.base.hex }};
+    }
+    .form-control:focus, .form-select:focus, .form-check-input:focus, .nav-link:focus-visible {
+        border-color: {{ c.base.hex }};
+        box-shadow: 0 0 0 .25rem rgba({{ c.base.rgb }}, .25);
+    }
+    .form-check-input:checked, .form-check-input[type="checkbox"]:indeterminate {
+        background-color: {{ c.base.hex }};
+        border-color: {{ c.base.hex }};
+    }
+    .dropdown-menu { --bs-dropdown-link-active-bg: {{ c.base.hex }}; --bs-dropdown-link-active-color: {{ c.text }}; }
+    .nav-pills { --bs-nav-pills-link-active-bg: {{ c.base.hex }}; --bs-nav-pills-link-active-color: {{ c.text }}; }
+    .pagination { --bs-pagination-active-bg: {{ c.base.hex }}; --bs-pagination-active-border-color: {{ c.base.hex }}; }
+    .list-group { --bs-list-group-active-bg: {{ c.base.hex }}; --bs-list-group-active-border-color: {{ c.base.hex }}; }
+    .progress, .progress-stacked { --bs-progress-bar-bg: {{ c.base.hex }}; }
+    .bg-primary, .card-primary, .text-bg-primary {
+        --lte-card-variant-bg: {{ c.base.hex }};
+        --lte-card-variant-bg-rgb: {{ c.base.rgb }};
+    }
+    .text-bg-primary { color: {{ c.text }} !important; }
+    .app-sidebar .sidebar-wrapper .sidebar-menu > .nav-item > .nav-link.active {
+        background-color: {{ c.base.hex }};
+        color: {{ c.text }};
+    }
+</style>
+{% endwith %}

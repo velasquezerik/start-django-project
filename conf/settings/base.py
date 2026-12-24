@@ -4,6 +4,7 @@ Settings shared by every environment.
 Do not select this module. Use local, development, test or production.
 """
 import os
+import re
 
 import environ
 from django.core.exceptions import ImproperlyConfigured
@@ -20,6 +21,19 @@ DEBUG = env.bool('DEBUG', default=False)
 BASE_DIR = root_path()
 ROOT_URLCONF = 'conf.urls'
 WSGI_APPLICATION = 'conf.wsgi.application'
+
+# -----------------------------------------------------------------------------
+# Brand
+# -----------------------------------------------------------------------------
+# What makes each project look different. Change the defaults here; `make rename` changes the name
+BRAND_NAME = env('BRAND_NAME', default="Start Django")
+# Static file or URL of the logo shown next to the name. Empty shows the name alone
+BRAND_LOGO = env('BRAND_LOGO', default='')
+BRAND_FAVICON = env('BRAND_FAVICON', default='img/favicon.png')
+# Main color as #rrggbb. Empty keeps AdminLTE's blue
+BRAND_COLOR = env('BRAND_COLOR', default='')
+if BRAND_COLOR and not re.fullmatch(r'#[0-9a-fA-F]{6}', BRAND_COLOR):
+    raise ImproperlyConfigured(f'BRAND_COLOR must look like #1a2b3c, not {BRAND_COLOR!r}')
 
 # -----------------------------------------------------------------------------
 # Time & Language
@@ -145,6 +159,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'conf.context_processors.brand',
             ],
         },
     },

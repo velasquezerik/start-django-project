@@ -4,8 +4,8 @@
     python3 scripts/rename_project.py "My Shop"
     python3 scripts/rename_project.py "My Shop" --slug my-shop --dry-run
 
-The display name ("My Shop") goes in the page title, brand partial, home page, admin and README
-heading. The slug ("my-shop") is the package name in pyproject.toml and the prefix of the Docker
+The display name ("My Shop") becomes the default of BRAND_NAME, which the pages and the admin show,
+and the README heading. The slug ("my-shop") is the package name in pyproject.toml and the prefix of the Docker
 image names. It defaults to the display name in lowercase, with dashes between words.
 
 Only the standard library is used, so it runs before dependencies are installed. It can be run
@@ -42,16 +42,11 @@ def edits(name, slug):
     # Values go into regex replacement templates, where a backslash is special
     text = html.escape(name, quote=False).replace('\\', '\\\\')
     quoted = json.dumps(name, ensure_ascii=False).replace('\\', '\\\\')
-    admin = json.dumps(f'{name} admin', ensure_ascii=False).replace('\\', '\\\\')
     yield 'pyproject.toml', r'(?m)^(name = )".*"$', rf'\g<1>"{slug}"', True
     yield 'pyproject.toml', r'(?m)^(description = )".*"$', rf'\g<1>{quoted}', True
     yield 'docker-compose.yml', r'(?m)^(  web:\n    image: ).+$', rf'\g<1>{slug}-web', False
     yield 'docker-compose.yml', r'(?m)^(  worker:\n    image: ).+$', rf'\g<1>{slug}-worker', False
-    yield 'templates/partials/brand.html', r'\A.*', text, False
-    yield 'templates/index.html', r'(\{% block head_title %})[^|{]*( \| )', rf'\g<1>{text}\g<2>', False
-    yield 'templates/index.html', r'(<h1>)[^<]*(</h1>)', rf'\g<1>{text}\g<2>', False
-    for attribute in ('site_title', 'site_header', 'index_title'):
-        yield 'conf/admin.py', rf'(?m)^(    {attribute} = ).*$', rf'\g<1>{admin}', False
+    yield 'conf/settings/base.py', r"(?m)^(BRAND_NAME = env\('BRAND_NAME', default=).*\)$", rf'\g<1>{quoted})', True
     yield 'README.md', r'\A# .*', rf'# {text}', False
 
 

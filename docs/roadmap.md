@@ -116,7 +116,7 @@ Run them with `make test`. See [Development](development.md#tests) for running a
   - The app shell follows its `starter.html` and the sign-in pages its `examples/`.
   - Its files come from jsDelivr, pinned with integrity hashes. Local copies would be unstyled in production until STOR-5.
   - The Django admin keeps its own style. OverlayScrollbars is left out: the menu is short.
-- [ ] **UI-10 (P2)** Configurable brand: set the logo, favicon, name and main color in one place, so each project can look different. Keep `make rename` in step.
+- [x] **UI-10 (P2)** Configurable brand: set the logo, favicon, name and main color in one place, so each project can look different. Keep `make rename` in step.
 - [ ] **UI-11 (P3)** Theme selector: light, dark or automatic, remembering the choice, using AdminLTE's color mode (with UI-9).
 - [ ] **UI-12 (P3)** Language selector for English and Spanish, posting to Django's `set_language` view.
 - [ ] **UI-13 (P2)** User menu (profile, account, sign out) and side menu, showing options by role. Relates to FEAT-2 and FEAT-3.

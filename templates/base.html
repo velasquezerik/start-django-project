@@ -1,5 +1,4 @@
 <!DOCTYPE html>
-{% load static %}
 {% load i18n %}
 {% get_current_language as LANGUAGE_CODE %}
 <html lang="{{ LANGUAGE_CODE }}">
@@ -25,7 +24,7 @@
                 root.setAttribute('data-lte-theme-resolved', '');
             })();
         </script>
-        <link rel="icon" href="{% static 'img/favicon.png' %}">
+        {% if brand.favicon %}<link rel="icon" href="{{ brand.favicon }}">{% endif %}
         <link rel="stylesheet"
               href="https://cdn.jsdelivr.net/npm/@fontsource-variable/source-sans-3@5.3.1/index.css"
               integrity="sha384-Y985HdWhYRMh47MSMCK0+aY7KdzM4k/oioAZyUkmLZN+8uG+B5GueNjw10hBh2xL"
@@ -39,6 +38,7 @@
               href="https://cdn.jsdelivr.net/npm/admin-lte@4.10.5/dist/css/adminlte.min.css"
               integrity="sha384-u72v08TRaofXXQNlPNuRDf6/3tV8XOTPTJGtxvF+PhAZEmJpcuQtTno20g8F8uB0"
               crossorigin="anonymous">
+        {% if brand.colors %}{% include "partials/brand_style.html" %}{% endif %}
         {% block page_extra_meta %}{% endblock %}
         {% block extra_head %}
         {% endblock extra_head %}
@@ -57,7 +57,7 @@
                         </div>
                     </div>
                 </main>
-                <footer class="app-footer">&copy; {% now "Y" %} {% include "partials/brand.html" %}</footer>
+                <footer class="app-footer">&copy; {% now "Y" %} {{ brand.name }}</footer>
             </div>
         {% endblock body %}
         {% block extra_body %}

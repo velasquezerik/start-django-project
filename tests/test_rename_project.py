@@ -6,8 +6,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
 FILES = [
-    'pyproject.toml', 'docker-compose.yml', 'README.md', 'conf/admin.py',
-    'templates/partials/brand.html', 'templates/index.html',
+    'pyproject.toml', 'docker-compose.yml', 'README.md', 'conf/settings/base.py',
 ]
 
 spec = importlib.util.spec_from_file_location('rename_project', ROOT / 'scripts' / 'rename_project.py')
@@ -40,11 +39,7 @@ def test_rename_updates_every_place(project):
     compose = read(project, 'docker-compose.yml')
     assert 'image: my-shop-web' in compose and 'image: my-shop-worker' in compose
     assert 'image: redis' in compose
-    assert read(project, 'templates/partials/brand.html') == 'My Shop\n'
-    index = read(project, 'templates/index.html')
-    assert '{% block head_title %}My Shop | {% translate "Home Page" %}{% endblock head_title %}' in index
-    assert '<h1>My Shop</h1>' in index
-    assert 'site_header = "My Shop admin"' in read(project, 'conf/admin.py')
+    assert "BRAND_NAME = env('BRAND_NAME', default=\"My Shop\")" in read(project, 'conf/settings/base.py')
     assert read(project, 'README.md').startswith('# My Shop\n')
 
 
@@ -52,16 +47,15 @@ def test_rename_can_be_repeated(project):
     rename_project.rename(project, 'My Shop', 'my-shop')
     changed, missing = rename_project.rename(project, 'Other', 'other')
     assert 'name = "other"' in read(project, 'pyproject.toml')
-    assert '<h1>Other</h1>' in read(project, 'templates/index.html')
+    assert 'default="Other")' in read(project, 'conf/settings/base.py')
     assert missing == []
     assert rename_project.rename(project, 'Other', 'other')[0] == []
 
 
 def test_special_characters_are_escaped(project):
     rename_project.rename(project, 'Tom & "Jerry" \\ Co', 'tom-jerry')
-    assert '<h1>Tom &amp; "Jerry" \\ Co</h1>' in read(project, 'templates/index.html')
     assert 'description = "Tom & \\"Jerry\\" \\\\ Co"' in read(project, 'pyproject.toml')
-    assert 'site_title = "Tom & \\"Jerry\\" \\\\ Co admin"' in read(project, 'conf/admin.py')
+    assert 'default="Tom & \\"Jerry\\" \\\\ Co")' in read(project, 'conf/settings/base.py')
 
 
 def test_dry_run_writes_nothing(project):
@@ -85,7 +79,7 @@ def test_missing_pyproject_is_an_error(tmp_path):
 
 
 def test_optional_files_may_be_missing(project):
-    (project / 'conf' / 'admin.py').unlink()
+    (project / 'docker-compose.yml').unlink()
     changed, missing = rename_project.rename(project, 'My Shop', 'my-shop')
-    assert 'conf/admin.py' not in changed
-    assert 'conf/admin.py' in missing
+    assert 'docker-compose.yml' not in changed
+    assert 'docker-compose.yml' in missing
