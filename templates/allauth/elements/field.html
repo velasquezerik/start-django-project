@@ -79,7 +79,7 @@
         <input {% if attrs.required %}required{% endif %}
                name="{{ attrs.name }}"
                {% if attrs.placeholder %}placeholder="{{ attrs.placeholder }}" {% elif attrs.unlabeled %}placeholder="{% slot label %}{% endslot %}"{% endif %}
-               class="{% if attrs.errors %}is-invalid{% endif %} form-control rounded-3"
+               class="{% if attrs.errors %}is-invalid{% endif %} form-control"
                id="{{ attrs.id }}"
                {% if attrs.readonly %}readonly{% endif %}
                {% if attrs.disabled %}disabled{% endif %}

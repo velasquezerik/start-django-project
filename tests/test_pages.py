@@ -29,7 +29,7 @@ def test_server_error_page_does_not_depend_on_the_site_layout():
     source = (Path(settings.BASE_DIR) / 'templates' / '500.html').read_text()
 
     assert '{%' not in source and '{{' not in source
-    assert 'navbar' not in render_to_string('500.html')
+    assert 'app-header' not in render_to_string('500.html')
 
 
 def test_missing_page_shows_the_error_page(db, client):
@@ -41,7 +41,7 @@ def test_missing_page_shows_the_error_page(db, client):
 
 def test_navigation_bar_follows_the_session(db, client, django_user_model):
     anonymous = client.get('/').content.decode()
-    assert 'navbar-brand' in anonymous and 'Sign In' in anonymous and 'Sign Out' not in anonymous
+    assert 'brand-link' in anonymous and 'Sign In' in anonymous and 'Sign Out' not in anonymous
 
     client.force_login(django_user_model.objects.create_user(email='ada@example.com', password='secret-pass-1'))
     signed_in = client.get('/').content.decode()
@@ -97,8 +97,22 @@ def test_pages_use_theme_aware_backgrounds():
     assert offenders == []
 
 
-def test_account_menu_stacks_on_small_screens(db, client, django_user_model):
+@pytest.mark.parametrize('url', ['/accounts/email/', '/accounts/password/change/', '/accounts/sessions/'])
+def test_sidebar_marks_the_current_account_page(db, client, django_user_model, url):
     client.force_login(django_user_model.objects.create_user(email='ada@example.com', password='secret-pass-1'))
-    page = client.get('/accounts/email/').content.decode()
+    page = client.get(url).content.decode()
 
-    assert 'flex-column flex-md-row' in page and 'nav-pills flex-md-column' in page
+    assert f'class="nav-link active" href="{url}"' in ' '.join(page.split())
+    assert page.count('nav-link active') == 1
+
+
+def test_sign_in_pages_have_no_app_shell(db, client):
+    page = client.get('/accounts/login/').content.decode()
+
+    assert 'login-box' in page and 'app-sidebar' not in page
+
+
+def test_assets_are_pinned_with_integrity_hashes():
+    source = Path(settings.BASE_DIR, 'templates', 'base.html').read_text()
+
+    assert source.count('https://cdn.jsdelivr.net/') == source.count('integrity="sha384-') == 5

@@ -1,2 +1,12 @@
-{% extends "allauth/elements/form.html" %}
-{% block form_class %}{% endblock %}
+{# The entrance layout is already a card, so this form has no card of its own #}
+{% load allauth %}
+{% for err in attrs.form.non_field_errors %}<div class="alert alert-danger">{{ err }}</div>{% endfor %}
+<form method="{{ attrs.method }}"
+      {% if attrs.action %}action="{{ attrs.action }}"{% endif %}>
+    {% slot body %}
+    {% endslot %}
+    <div class="d-grid gap-2">
+        {% slot actions %}
+        {% endslot %}
+    </div>
+</form>

@@ -4,7 +4,7 @@
     python3 scripts/rename_project.py "My Shop"
     python3 scripts/rename_project.py "My Shop" --slug my-shop --dry-run
 
-The display name ("My Shop") goes in the page title, navigation bar, home page, admin and README
+The display name ("My Shop") goes in the page title, brand partial, home page, admin and README
 heading. The slug ("my-shop") is the package name in pyproject.toml and the prefix of the Docker
 image names. It defaults to the display name in lowercase, with dashes between words.
 
@@ -47,8 +47,7 @@ def edits(name, slug):
     yield 'pyproject.toml', r'(?m)^(description = )".*"$', rf'\g<1>{quoted}', True
     yield 'docker-compose.yml', r'(?m)^(  web:\n    image: ).+$', rf'\g<1>{slug}-web', False
     yield 'docker-compose.yml', r'(?m)^(  worker:\n    image: ).+$', rf'\g<1>{slug}-worker', False
-    brand = r'(<a class="navbar-brand" href="/">)[^<]*(</a>)'
-    yield 'templates/partials/navbar.html', brand, rf'\g<1>{text}\g<2>', False
+    yield 'templates/partials/brand.html', r'\A.*', text, False
     yield 'templates/index.html', r'(\{% block head_title %})[^|{]*( \| )', rf'\g<1>{text}\g<2>', False
     yield 'templates/index.html', r'(<h1>)[^<]*(</h1>)', rf'\g<1>{text}\g<2>', False
     for attribute in ('site_title', 'site_header', 'index_title'):

@@ -11,7 +11,7 @@ A starting point for web projects built with Django 6.1 and Python 3.14: email-b
 | Database | PostgreSQL through `DATABASE_URL`, SQLite when it is not set on a local machine | [Database](docs/database.md) |
 | Background tasks | Celery with Redis as the broker | [Celery](docs/celery.md) |
 | Static and media files | Local folders or Google Cloud Storage | [Static and media files](docs/static-and-media.md) |
-| Templates | Bootstrap 5 layouts that adapt to small screens and to dark mode, with restyled account pages and error pages; English and Spanish | [Templates](docs/templates.md) |
+| Templates | AdminLTE 4 (Bootstrap 5) layouts that adapt to small screens and to dark mode, with restyled account pages and error pages; English and Spanish | [Templates](docs/templates.md) |
 | Logging and errors | Console and rotating log file, optional Sentry | [Logging and Sentry](docs/logging-and-sentry.md) |
 | Tooling | uv, pytest, flake8, isort, Docker Compose | [Development](docs/development.md), [Docker](docs/docker.md) |
 
@@ -61,7 +61,7 @@ To run PostgreSQL, Redis and a Celery worker as well, follow the [Docker guide](
 ## Starting a new project from the template
 
 1. Give the project its own Git history: `rm -rf .git && git init` (only in your new copy).
-2. Rename it: `make rename NAME="My Shop"`. This sets the package name in `pyproject.toml` (and runs `uv lock`), the Docker image names, the brand in the navigation bar and home page, the admin titles and this heading. Add `SLUG=my-shop` to choose the package name, or see [Development](docs/development.md#renaming-a-new-project).
+2. Rename it: `make rename NAME="My Shop"`. This sets the package name in `pyproject.toml` (and runs `uv lock`), the Docker image names, the brand, the home page, the admin titles and this heading. Add `SLUG=my-shop` to choose the package name, or see [Development](docs/development.md#renaming-a-new-project).
 3. Set a new `SECRET_KEY` in `.env`.
 4. Choose the license. The copy includes this template's `LICENSE`, so replace it with your project's own terms. If you don't own the template, keep its MIT notice for the code that came from it, for example in a `THIRD_PARTY_LICENSES` file.
 

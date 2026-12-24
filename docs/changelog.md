@@ -2,6 +2,15 @@
 
 ## Pending
 
+## 2026-12-24 · feat/adminlte-ui
+
+- Restyle the pages with AdminLTE 4.10.5, loaded from jsDelivr with integrity hashes: an app shell with a top bar and sidebar, a centered card for the sign-in pages, AdminLTE's color mode and a matching `500.html`. The account menu moves into the sidebar, and `make rename` now edits `templates/partials/brand.html` (UI-9).
+
+## 2026-12-24 · docs/roadmap-visual-style
+
+- Add UI-9 to the roadmap: improve the visual style using AdminLTE 4.10.5 as the base for all HTML.
+- Add UI-10 to UI-14 to the roadmap: configurable brand, theme and language selectors, user and side menus, and toasts with a confirmation dialog.
+
 ## 2026-12-21 · feat/templates-ui
 
 - Make the account menu stack above the page on small screens, and add a dark mode that follows the system (`data-bs-theme` set from `prefers-color-scheme`), replacing `bg-white` with `bg-body` (UI-7).

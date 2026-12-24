@@ -5,20 +5,26 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Server error (500)</title>
     <style>
-        body { font-family: system-ui, sans-serif; text-align: center; margin: 4rem 1rem; color: #212529; }
+        body { font-family: "Source Sans 3", system-ui, -apple-system, "Segoe UI", sans-serif; text-align: center;
+               margin: 4rem 1rem; color: #212529; background: #e9ecef; }
+        main { max-width: 32rem; margin: 0 auto; padding: 2rem; background: #fff; border-radius: .375rem;
+               box-shadow: 0 0 1px rgba(0, 0, 0, .125), 0 1px 3px rgba(0, 0, 0, .2); }
         .code { font-size: 6rem; font-weight: 700; color: #6c757d; margin: 0; }
         a { color: #0d6efd; }
         @media (prefers-color-scheme: dark) {
-            body { background: #212529; color: #dee2e6; }
+            body { background: #343a40; color: #dee2e6; }
+            main { background: #212529; }
             a { color: #6ea8fe; }
         }
     </style>
 </head>
 <body>
     <!-- Standalone on purpose: no base template, tags or static files, so it still renders when the app is broken -->
-    <p class="code">500</p>
-    <h1>Server error</h1>
-    <p>Something went wrong on our side. Please try again in a few minutes.</p>
-    <p><a href="/">Back to the home page</a></p>
+    <main>
+        <p class="code">500</p>
+        <h1>Server error</h1>
+        <p>Something went wrong on our side. Please try again in a few minutes.</p>
+        <p><a href="/">Back to the home page</a></p>
+    </main>
 </body>
 </html>

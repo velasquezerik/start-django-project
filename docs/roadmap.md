@@ -105,13 +105,22 @@ Run them with `make test`. See [Development](development.md#tests) for running a
 ## Templates and HTMX
 
 - [ ] **UI-1 (P2)** Add HTMX (`django-htmx`), send the CSRF token with its requests and include one working example.
-- [ ] **UI-2 (P2)** Serve Bootstrap and HTMX as pinned local files, or keep a CDN with integrity hashes. Update Bootstrap.
+- [ ] **UI-2 (P2)** Serve Bootstrap and HTMX as pinned local files, or keep a CDN with integrity hashes. Update Bootstrap. Bootstrap is done with UI-9 (5.3.9, hashes); HTMX is left.
 - [ ] **UI-3 (P2)** Remove links to features that are not installed (social accounts, two-factor, passkeys), unless SEC-4 or FEAT-1 adds them.
 - [x] **UI-4 (P2)** Delete overrides in `templates/account/` that are identical to allauth's, so upgrades apply on their own. 77 files (38 HTML) were removed, leaving 27 files in `templates/`.
 - [x] **UI-5 (P2)** Move messages and the navigation bar into partials; `messages` is repeated in three templates.
 - [x] **UI-6 (P3)** Give the error pages useful text and a link home, and keep `500.html` independent of `base.html`.
 - [x] **UI-7 (P3)** Make the account side menu work on small screens, and add a dark mode or drop the theme attribute. Dark mode follows the system; there is no toggle.
 - [x] **UI-8 (P3)** Finish translations: add `LocaleMiddleware`, mark all text and create the Spanish files, or remove the language list. There is no language switcher yet.
+- [x] **UI-9 (P2)** Improve the visual style, using [AdminLTE](https://adminlte.io) 4.10.5 (MIT, built on Bootstrap 5) as the initial base for all HTML: `base.html`, the navigation, the home page, the allauth layouts and elements, and the error pages.
+  - The app shell follows its `starter.html` and the sign-in pages its `examples/`.
+  - Its files come from jsDelivr, pinned with integrity hashes. Local copies would be unstyled in production until STOR-5.
+  - The Django admin keeps its own style. OverlayScrollbars is left out: the menu is short.
+- [ ] **UI-10 (P2)** Configurable brand: set the logo, favicon, name and main color in one place, so each project can look different. Keep `make rename` in step.
+- [ ] **UI-11 (P3)** Theme selector: light, dark or automatic, remembering the choice, using AdminLTE's color mode (with UI-9).
+- [ ] **UI-12 (P3)** Language selector for English and Spanish, posting to Django's `set_language` view.
+- [ ] **UI-13 (P2)** User menu (profile, account, sign out) and side menu, showing options by role. Relates to FEAT-2 and FEAT-3.
+- [ ] **UI-14 (P3)** Show messages as toasts, and add a reusable confirmation dialog for actions such as deleting.
 
 ## Features
 
