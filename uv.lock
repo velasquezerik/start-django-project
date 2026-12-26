@@ -910,7 +910,7 @@ requires-dist = [
     { name = "django-allauth", specifier = ">=65.23.2" },
     { name = "django-environ", specifier = ">=0.14.0" },
     { name = "django-htmx", specifier = ">=1.29.0" },
-    { name = "django-storages", extras = ["google"], specifier = ">=1.14.4" },
+    { name = "django-storages", extras = ["google"], specifier = ">=1.14.6" },
     { name = "gunicorn", specifier = ">=23.0.0" },
     { name = "psycopg", extras = ["binary"], specifier = ">=3.3" },
     { name = "sentry-sdk", specifier = ">=3" },
