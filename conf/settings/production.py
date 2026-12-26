@@ -1,8 +1,17 @@
 """Settings for servers that serve real users."""
+import os
+
 from django.core.exceptions import ImproperlyConfigured
 
-from .base import *
-from .base import ALLOWED_HOSTS, SECRET_KEY, STORAGE_BACKEND, env
+# Defaults for a deployed server, which variables override. Set before the import: base reads them
+os.environ.setdefault('SECURE_SSL_REDIRECT', 'on')
+os.environ.setdefault('SESSION_COOKIE_SECURE', 'on')
+os.environ.setdefault('CSRF_COOKIE_SECURE', 'on')
+os.environ.setdefault('SECURE_HSTS_SECONDS', '3600')
+os.environ.setdefault('STATIC_MANIFEST', 'on')
+
+from .base import *  # noqa: E402
+from .base import ALLOWED_HOSTS, SECRET_KEY, env  # noqa: E402
 
 REQUIRED = [
     ('SECRET_KEY', SECRET_KEY),
@@ -14,23 +23,3 @@ missing = [name for name, value in REQUIRED if not value]
 if missing:
     names = f'{", ".join(missing[:-1])} and {missing[-1]}' if len(missing) > 1 else missing[0]
     raise ImproperlyConfigured(f'Set {names}, required on a deployed server')
-
-# HTTPS
-SECURE_SSL_REDIRECT = env.bool('SECURE_SSL_REDIRECT', default=True)
-SESSION_COOKIE_SECURE = env.bool('SESSION_COOKIE_SECURE', default=True)
-CSRF_COOKIE_SECURE = env.bool('CSRF_COOKIE_SECURE', default=True)
-# Browsers remember HSTS, so start low and raise it once HTTPS works
-SECURE_HSTS_SECONDS = env.int('SECURE_HSTS_SECONDS', default=3600)
-SECURE_HSTS_INCLUDE_SUBDOMAINS = env.bool('SECURE_HSTS_INCLUDE_SUBDOMAINS', default=False)
-SECURE_HSTS_PRELOAD = env.bool('SECURE_HSTS_PRELOAD', default=False)
-# Only safe behind a proxy that always sets or removes X-Forwarded-Proto
-if env.bool('USE_X_FORWARDED_PROTO', default=False):
-    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
-
-# Static files served by WhiteNoise: compressed, with a hash in the name so that browsers can keep them.
-# Needs collectstatic, which the Docker image runs when it is built
-if STORAGE_BACKEND == 'local':
-    STORAGES = {
-        'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
-        'staticfiles': {'BACKEND': 'whitenoise.storage.CompressedManifestStaticFilesStorage'},
-    }

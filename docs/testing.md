@@ -84,6 +84,8 @@ Tests of an app's code are in that app, in `apps/<name>/tests/`. Tests of `conf/
 | `apps/misc/tests/test_htmx.py` | htmx requests send the CSRF token and get only a fragment |
 | `apps/misc/tests/test_celery_autoreload.py` | Reloading stops only the worker it started |
 | `apps/misc/tests/test_tasks.py` | Only expired sessions are cleared, and scheduled tasks exist |
+| `tests/test_gunicorn.py` | Gunicorn listens on `PORT`, or 8000 |
+| `tests/test_concurrency.py` | Gunicorn and Celery take their number of processes from variables |
 | `tests/test_smoke.py` | Public and signed-in pages respond; signup, email confirmation and sign-in; signing out needs a POST; the admin login goes through allauth; Celery reads Django's settings and the sample task runs |
 | `tests/test_settings.py` | Settings modules load; email, database and storage choices, and links to stored files; required variables and HTTPS on deployed servers; debugging extras; test settings ignore the environment |
 | `tests/test_forms.py` | Form fields keep their state, show errors and never repeat a password; "remember me" works |

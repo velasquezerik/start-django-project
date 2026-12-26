@@ -17,6 +17,15 @@ def test_only_expired_sessions_are_cleared(db):
     assert list(Session.objects.values_list('session_key', flat=True)) == ['current']
 
 
+def test_interrupted_tasks_return_to_the_queue(db):
+    celery_app.loader.import_default_modules()
+
+    task = clear_expired_sessions
+    assert (task.acks_late, task.reject_on_worker_lost, task.retry_on_worker_lost) == (True, True, True)
+    assert celery_app.conf.worker_prefetch_multiplier == 1
+    assert celery_app.conf.worker_soft_shutdown_timeout > 0
+
+
 def test_scheduled_tasks_exist(db):
     # Importing the tasks runs Django's checks, which use the database
     celery_app.loader.import_default_modules()

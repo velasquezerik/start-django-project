@@ -18,6 +18,7 @@ SMTP = 'django.core.mail.backends.smtp.EmailBackend'
 # Variables of the current shell that would change what is being tested
 ISOLATED = (
     'DJANGO_SETTINGS_MODULE', 'DEBUG', 'ENV', 'SECRET_KEY', 'ALLOWED_HOSTS', 'DATABASE_URL', 'EMAIL_', 'SECURE_',
+    'ERROR_PAGE_PREVIEWS', 'USE_DJANGO_EXTENSIONS',
     'SESSION_COOKIE_', 'CSRF_', 'USE_X_', 'BRAND_',
     'CACHE_', 'ALLAUTH_', 'LOG', 'SENTRY_', 'USE_SENTRY', 'CELERY_', 'STORAGE_', 'USE_STORAGE', 'GS_', 'AWS_',
     'GOOGLE_', 'STATIC_',
@@ -130,6 +131,35 @@ def test_debugging_extras(module):
     extras = module in ('local', 'development')
 
     assert load_settings(expression, module, **REQUIRED) == [extras, extras, False]
+
+
+@pytest.mark.parametrize('module', ['local', 'development', 'production'])
+@pytest.mark.parametrize('value', ['on', 'off'])
+def test_debugging_extras_follow_their_variables(module, value):
+    expression = '["django_extensions" in settings.INSTALLED_APPS, settings.ERROR_PAGE_PREVIEWS]'
+    variables = {'USE_DJANGO_EXTENSIONS': value, 'ERROR_PAGE_PREVIEWS': value}
+
+    assert load_settings(expression, module, **REQUIRED, **variables) == [value == 'on'] * 2
+
+
+def test_local_environment_can_turn_https_on():
+    security = load_security('local', SECURE_SSL_REDIRECT='on', USE_X_FORWARDED_PROTO='on')
+
+    assert security['SECURE_SSL_REDIRECT'] is True
+    assert security['SECURE_PROXY_SSL_HEADER'] == ['HTTP_X_FORWARDED_PROTO', 'https']
+
+
+@pytest.mark.parametrize(('module', 'variables', 'hashed'), [
+    ('local', {}, False),
+    ('local', {'STATIC_MANIFEST': 'on'}, True),
+    ('production', {}, True),
+    ('production', {'STATIC_MANIFEST': 'off'}, False),
+])
+def test_static_manifest(module, variables, hashed):
+    # Unset, Django's own storages apply
+    storages = load_settings('getattr(settings, "STORAGES", {})', module, **REQUIRED, **variables)
+
+    assert ('Manifest' in str(storages)) is hashed
 
 
 @pytest.mark.parametrize('module', ['local', 'test'])

@@ -2,6 +2,13 @@
 
 ## Pending
 
+## 2026-12-26 · feat/twelve-factor-config
+
+- Acknowledge Celery tasks only when they finish, so that interrupted ones run again: a stopped production worker gives them `CELERY_WORKER_SOFT_SHUTDOWN_TIMEOUT` (default 20 seconds) and returns the rest to the queue, and a task whose process is killed is retried up to its limit. **Every task must now be safe to run twice.** Rebuild the images (FAC-7).
+- Document `WEB_CONCURRENCY` and `CELERY_WORKER_CONCURRENCY`, which Gunicorn and Celery already read, cover them with tests, and set both to 2 in `.env.production.example`. Add the Celery one to an existing `.env.production`, or the worker starts one process for each CPU (FAC-6).
+- Read the web server's port from `PORT`, 8000 by default, in Gunicorn (new `gunicorn.conf.py`), `make runserver` and both Compose files (FAC-5). Rebuild the images.
+- Give each behaviour its own variable, with settings modules only changing the defaults: add `ERROR_PAGE_PREVIEWS`, `USE_DJANGO_EXTENSIONS` and `STATIC_MANIFEST`, and read the HTTPS variables with every module, so `local` now honours them if set (FAC-2).
+
 ## 2026-12-26 · feat/redis-cache
 
 - Add `ALLAUTH_TRUSTED_PROXY_COUNT`, set to 1 in `.env.production.example`, so that rate limits and the session list use each visitor's address behind a proxy. Add it to an existing `.env.production` (SEC-5).

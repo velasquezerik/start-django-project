@@ -14,8 +14,8 @@ Then create `.env` with `cp .env.example .env`, as in the [quick start](../READM
 
 | Command | Description |
 | --- | --- |
-| `make runserver` | Development server on port 8000 |
-| `make prod-server` | Gunicorn on port 8000 |
+| `make runserver` | Development server on `PORT`, 8000 by default |
+| `make prod-server` | Gunicorn on `PORT`, 8000 by default |
 | `make migrate` / `make makemigrations` | Database migrations; `migrate` also creates the default roles |
 | `make createsuperuser` | Create an administrator |
 | `make shell` | Django shell |
