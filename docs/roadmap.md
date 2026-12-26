@@ -41,7 +41,7 @@ What each test file covers, and how to run the tests, is in [Testing](testing.md
 - [x] **TEST-3 (P2)** Admin: create and edit a user, assign groups and permissions.
 - [x] **TEST-4 (P2)** Accounts: password reset from start to end, password change, email change, ending other sessions, wrong password, rate limiting.
 - [x] **TEST-5 (P2)** Configuration: each environment loads, and production refuses to start without its required variables.
-- [ ] **TEST-6 (P2)** Storage: local, S3 and Google Cloud Storage are selected correctly, without network calls.
+- [x] **TEST-6 (P2)** Storage: local, S3 and Google Cloud Storage are selected correctly, without network calls.
 - [x] **TEST-7 (P3)** Error pages, including `500.html` rendered with no context.
 - [x] **TEST-8 (P3)** Coverage reporting with `pytest-cov`, and tests against PostgreSQL as well as SQLite.
 - [x] **TEST-9 (P3)** Organize tests per app, give them their own test settings and remove the placeholder.
@@ -58,11 +58,11 @@ What each test file covers, and how to run the tests, is in [Testing](testing.md
 
 ## Static and media files
 
-- [ ] **STOR-1 (P2)** Choose the storage with one variable, such as `STORAGE_BACKEND=local|s3|gcs`, in place of `USE_STORAGE`.
-- [ ] **STOR-2 (P2)** Add S3 support.
-- [ ] **STOR-3 (P1)** Keep static and media apart (separate buckets or prefixes), with public static files and private uploads. Today both go to the same place.
-- [ ] **STOR-4 (P2)** Read Google credentials from the environment or the platform identity, not only from `gcpCredential.json` in the current folder.
-- [ ] **STOR-5 (P2)** Serve local static files in production with WhiteNoise or nginx. Collect them into `staticfiles/`, and use `static/` for source files.
+- [x] **STOR-1 (P2)** Choose the storage with one variable, `STORAGE_BACKEND=local|gcs`, in place of `USE_STORAGE`. STOR-2 added `s3`.
+- [x] **STOR-2 (P2)** Add S3 support.
+- [x] **STOR-3 (P1)** Keep static and media apart (separate buckets), with public static files and private uploads.
+- [x] **STOR-4 (P2)** Read Google credentials from the environment or the platform identity, not only from `gcpCredential.json` in the current folder.
+- [x] **STOR-5 (P2)** Serve local static files in production with WhiteNoise. Collect them into `staticfiles/`, and use `static/` for source files.
 - [ ] **STOR-6 (P3)** Check each backend by hand with a real bucket, and document the setup and permissions.
 
 ## Security
@@ -127,8 +127,8 @@ Audit against [The Twelve-Factor App](https://12factor.net/), from reading the c
 | --- | --- | --- | --- |
 | I. Codebase | Met | Each project started from the template needs its own repository, as the README says | None |
 | II. Dependencies | Mostly met | Declared and locked with uv. The host also needs `make` | None |
-| III. Config | Partly met | Credentials read from a file, behaviour grouped by settings module | STOR-4, FAC-2 |
-| IV. Backing services | Mostly met | Database, broker, email and Sentry come from variables. There is no cache service, and storage cannot be swapped by configuration. Production falls back to a SQLite file when `DATABASE_URL` is missing | FAC-10, SEC-3, STOR-1, STOR-2 |
+| III. Config | Partly met | Behaviour grouped by settings module | FAC-2 |
+| IV. Backing services | Mostly met | Database, broker, email and Sentry come from variables. There is no cache service. Production falls back to a SQLite file when `DATABASE_URL` is missing | FAC-10, SEC-3 |
 | V. Build, release, run | Not met | CI builds the image but nothing tags or publishes it, and there is no release ID. Development containers run the mounted source | FAC-3 |
 | VI. Processes | Partly met | Sessions are in the database, but uploads go to local disk and rate limits to process memory (`LocMemCache`). The SQLite fallback in production adds state that is lost with the container | FAC-10, STOR-1, STOR-2, SEC-3 |
 | VII. Port binding | Mostly met | Gunicorn serves HTTP itself, but the port is fixed at 8000 | FAC-5 |

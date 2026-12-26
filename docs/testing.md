@@ -85,7 +85,7 @@ Tests of an app's code are in that app, in `apps/<name>/tests/`. Tests of `conf/
 | `apps/misc/tests/test_celery_autoreload.py` | Reloading stops only the worker it started |
 | `apps/misc/tests/test_tasks.py` | Only expired sessions are cleared, and scheduled tasks exist |
 | `tests/test_smoke.py` | Public and signed-in pages respond; signup, email confirmation and sign-in; signing out needs a POST; the admin login goes through allauth; Celery reads Django's settings and the sample task runs |
-| `tests/test_settings.py` | Settings modules load; email and database choices; required variables and HTTPS on deployed servers; debugging extras; test settings ignore the environment |
+| `tests/test_settings.py` | Settings modules load; email, database and storage choices, and links to stored files; required variables and HTTPS on deployed servers; debugging extras; test settings ignore the environment |
 | `tests/test_forms.py` | Form fields keep their state, show errors and never repeat a password; "remember me" works |
 | `tests/test_pages.py` | Navigation bar, toast messages, page language, user names, dark mode, side menu, and integrity hashes on CDN files |
 | `tests/test_error_pages.py` | Error page content; 400, 403 (also a failed CSRF check), 404 and 500 are served when a request fails; `500.html` renders with no context and needs no other file |
@@ -96,7 +96,7 @@ Tests of an app's code are in that app, in `apps/<name>/tests/`. Tests of `conf/
 | `tests/test_brand.py` | Brand name, logo, favicon and color |
 | `tests/test_rename_project.py` | `make rename`, on a temporary copy of the files |
 
-Gaps still to fill, such as storage, are listed as `TEST` items in the [roadmap](roadmap.md#tests).
+Gaps still to fill are listed as `TEST` items in the [roadmap](roadmap.md#tests).
 
 ## Add a test
 

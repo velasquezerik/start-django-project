@@ -31,6 +31,9 @@ htmlcov/
 *.log
 celerybeat-schedule*
 
+# Collected by collectstatic
+staticfiles/
+
 # Front end
 node_modules/
 assets/bundles/
@@ -45,4 +48,4 @@ assets/webpack-bundle*.json
 # Claude Code (personal settings only)
 .claude/settings.local.json
 
-# static/, media/ and logs/ have their own .gitignore, which keeps the folders
+# media/ and logs/ have their own .gitignore, which keeps the folders

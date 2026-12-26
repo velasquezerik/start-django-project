@@ -10,10 +10,11 @@ dependencies = [
     "django-allauth>=65.23.2",
     "django-environ>=0.14.0",
     "django-htmx>=1.29.0",
-    "django-storages[google]>=1.14.4",
+    "django-storages[google,s3]>=1.14.4",
     "gunicorn>=23.0.0",
     "psycopg[binary]>=3.3",
     "sentry-sdk>=3",
+    "whitenoise>=6.12",
 ]
 
 [dependency-groups]
@@ -31,7 +32,7 @@ package = false
 
 [tool.ruff]
 line-length = 120
-extend-exclude = ["migrations", "logs", "media", "static", "templates"]
+extend-exclude = ["migrations", "logs", "media", "static", "staticfiles", "templates"]
 
 [tool.ruff.lint]
 # What flake8 checked (pycodestyle and pyflakes), plus the import order that isort did
@@ -46,6 +47,8 @@ select = ["E", "W", "F", "I"]
 addopts = "--ds=conf.settings.test"
 python_files = ["tests.py", "test_*.py", "*_tests.py"]
 testpaths = ["apps", "tests"]
+# Tests do not collect the static files
+filterwarnings = ["ignore:No directory at:UserWarning"]
 
 [tool.coverage.run]
 # Also reports the files that no test imports

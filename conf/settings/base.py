@@ -138,6 +138,8 @@ MIDDLEWARE = [
     # First, so that health checks skip the HTTPS redirect and ALLOWED_HOSTS
     'apps.misc.middleware.HealthCheckMiddleware',
     'django.middleware.security.SecurityMiddleware',
+    # Serves the collected static files, also with DEBUG off
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     # Picks the language from the browser, after the session and before the URLs are resolved
     'django.middleware.locale.LocaleMiddleware',
@@ -196,7 +198,10 @@ CELERY_BEAT_SCHEDULE = {
 # Static & Media Files
 # -----------------------------------------------------------------------------
 STATIC_URL = env('STATIC_URL', default='/static/')
-STATIC_ROOT = env('STATIC_ROOT', default=root_path('static'))
+# Where collectstatic puts the files to be served. Not for source files
+STATIC_ROOT = env('STATIC_ROOT', default=root_path('staticfiles'))
+# Source files that belong to no app
+STATICFILES_DIRS = [root_path('static')]
 
 MEDIA_URL = env('MEDIA_URL', default='/media/')
 MEDIA_ROOT = env('MEDIA_ROOT', default=root_path('media'))
@@ -204,19 +209,64 @@ MEDIA_ROOT = env('MEDIA_ROOT', default=root_path('media'))
 # -----------------------------------------------------------------------------
 # Storage files
 # -----------------------------------------------------------------------------
-USE_STORAGE = env.bool('USE_STORAGE', default=False)
+# Where static and uploaded files are kept: local folders, a Google Cloud Storage bucket or an S3 bucket
+STORAGE_BACKEND = env('STORAGE_BACKEND', default='local')
+if STORAGE_BACKEND not in ('local', 's3', 'gcs'):
+    raise ImproperlyConfigured(f'STORAGE_BACKEND must be local, s3 or gcs, not {STORAGE_BACKEND!r}')
+# Ignoring the old variable would send uploads to the local disk without a word
+if env.bool('USE_STORAGE', default=False):
+    raise ImproperlyConfigured('USE_STORAGE was replaced: set STORAGE_BACKEND=gcs and remove it')
 
-if USE_STORAGE:
-    from google.oauth2 import service_account
 
-    STORAGES = {"default": {"BACKEND": "storages.backends.gcloud.GoogleCloudStorage"},
-                "staticfiles": {"BACKEND": "storages.backends.gcloud.GoogleCloudStorage"}
-                }
-    GS_BUCKET_NAME = env('GS_BUCKET_NAME', default='YOUR_BUCKET_NAME_GOES_HERE')
+def bucket_names(media_variable, static_variable):
+    """Read the two buckets. Static files are public and uploads private, so they cannot share one."""
+    media, static = env(media_variable, default=''), env(static_variable, default='')
+    if not media or not static:
+        raise ImproperlyConfigured(
+            f'Set {media_variable} and {static_variable}, required with STORAGE_BACKEND={STORAGE_BACKEND}'
+        )
+    if media == static:
+        raise ImproperlyConfigured(f'{media_variable} and {static_variable} must be different buckets')
+    return media, static
 
-    GS_CREDENTIALS = service_account.Credentials.from_service_account_file(
-        "gcpCredential.json"
+
+# In a bucket, uploads get signed links that expire and static files plain public ones.
+# file_overwrite is off so that two uploads with the same name are both kept
+if STORAGE_BACKEND == 's3':
+    # boto3 finds the credentials: AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY, or the role of the server
+    AWS_STORAGE_BUCKET_NAME, AWS_STATIC_BUCKET_NAME = bucket_names(
+        'AWS_STORAGE_BUCKET_NAME', 'AWS_STATIC_BUCKET_NAME',
     )
+    AWS_S3_REGION_NAME = env('AWS_S3_REGION_NAME', default='') or None
+    # Only for services compatible with S3, such as MinIO or Cloudflare R2
+    AWS_S3_ENDPOINT_URL = env('AWS_S3_ENDPOINT_URL', default='') or None
+    STORAGES = {
+        'default': {'BACKEND': 'storages.backends.s3.S3Storage', 'OPTIONS': {'file_overwrite': False}},
+        'staticfiles': {
+            'BACKEND': 'storages.backends.s3.S3Storage',
+            'OPTIONS': {
+                'bucket_name': AWS_STATIC_BUCKET_NAME,
+                'querystring_auth': False,
+                # A CDN or public domain in front of the bucket, without https://
+                'custom_domain': env('AWS_STATIC_CUSTOM_DOMAIN', default='') or None,
+            },
+        },
+    }
+
+elif STORAGE_BACKEND == 'gcs':
+    # google-auth finds the credentials: the key file named by GOOGLE_APPLICATION_CREDENTIALS, or the identity
+    # of the server. Without a key file, signing the links to uploads needs GS_IAM_SIGN_BLOB
+    GS_IAM_SIGN_BLOB = env.bool('GS_IAM_SIGN_BLOB', default=False)
+    # The service account that signs, if not the one of the credentials
+    GS_SA_EMAIL = env('GS_SA_EMAIL', default='') or None
+    GS_BUCKET_NAME, GS_STATIC_BUCKET_NAME = bucket_names('GS_BUCKET_NAME', 'GS_STATIC_BUCKET_NAME')
+    STORAGES = {
+        'default': {'BACKEND': 'storages.backends.gcloud.GoogleCloudStorage', 'OPTIONS': {'file_overwrite': False}},
+        'staticfiles': {
+            'BACKEND': 'storages.backends.gcloud.GoogleCloudStorage',
+            'OPTIONS': {'bucket_name': GS_STATIC_BUCKET_NAME, 'querystring_auth': False},
+        },
+    }
 
 # -----------------------------------------------------------------------------
 # Logging

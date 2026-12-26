@@ -53,6 +53,9 @@ FROM base AS production
 
 COPY --from=dependencies /home/user/venv /home/user/venv
 COPY . /home/user/app/
+# Collects the static files that WhiteNoise serves. The values only let the settings load
+RUN SECRET_KEY=build ALLOWED_HOSTS=localhost DATABASE_URL=sqlite:////tmp/unused.db \
+  python manage.py collectstatic --noinput
 # The only folders the app writes to, the last one for Celery Beat
 RUN mkdir -p logs media /home/user/beat && chown user:user logs media /home/user/beat
 
