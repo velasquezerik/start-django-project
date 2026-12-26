@@ -27,10 +27,9 @@ jobs:
         with:
           enable-cache: true
       - run: uv sync
-      - name: flake8
-        run: uv run flake8
-      - name: isort
-        run: uv run isort --check-only --diff .
+      # Ruff and the other hooks in .pre-commit-config.yaml
+      - name: pre-commit
+        run: uv run pre-commit run --all-files --show-diff-on-failure
 
   test:
     runs-on: ubuntu-latest

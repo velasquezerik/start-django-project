@@ -7,7 +7,7 @@ RUN = uv run $(if $(wildcard .env),--env-file .env)
 endif
 MANAGE = $(RUN) python manage.py
 
-.PHONY: install migrate makemigrations runserver prod-server celery prod-celery test-celery shell createsuperuser static test lint isort rename messages compilemessages
+.PHONY: install migrate makemigrations runserver prod-server celery prod-celery test-celery shell createsuperuser static test lint fix hooks rename messages compilemessages
 
 install:
 	uv sync
@@ -46,10 +46,15 @@ test:
 	uv run pytest
 
 lint:
-	uv run flake8
+	uv run ruff check .
 
-isort:
-	uv run isort .
+# Fix what Ruff can, such as the import order
+fix:
+	uv run ruff check --fix .
+
+# Run the pre-commit hooks on each commit
+hooks:
+	uv run pre-commit install
 
 # Update the .po files with the text marked for translation. Needs GNU gettext
 messages:

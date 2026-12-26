@@ -25,10 +25,17 @@ Then create `.env` with `cp .env.example .env`, as in the [quick start](../READM
 | `make static` | Collect static files |
 | `make test` | Tests |
 | `make rename NAME="My Shop"` | Rename a project started from the template |
-| `make lint` / `make isort` | flake8 and isort |
+| `make lint` / `make fix` | Check the code with Ruff, or fix what it can |
+| `make hooks` | Install the pre-commit hooks |
 | `make messages` / `make compilemessages` | Update and compile translations (needs GNU gettext) |
 
 Any other management command: `uv run --env-file .env python manage.py <command>`.
+
+## Code style
+
+[Ruff](https://docs.astral.sh/ruff/) checks errors and import order, with a line length of 120. It is configured in `pyproject.toml`; `.editorconfig` gives editors the same length. The formatter (`ruff format`) is not used.
+
+Run `make hooks` once per clone to check each commit with [pre-commit](https://pre-commit.com/). The hooks in `.pre-commit-config.yaml` run Ruff and check whitespace, YAML, TOML, merge markers and large files. Some fix the files and stop the commit: stage the changes and commit again.
 
 ## Tests
 
@@ -67,12 +74,12 @@ It uses only the standard library, so it works before `uv sync`, and it can be r
 
 | Job | Runs |
 | --- | --- |
-| `lint` | `flake8` and `isort --check-only` |
+| `lint` | `pre-commit run --all-files`, which includes Ruff |
 | `test` | `pytest`, with `conf.settings.test` (SQLite) |
 | `migrations` | `makemigrations --check --dry-run`, which fails if a model change has no migration |
 | `docker` | Builds the image without pushing it |
 
-All use the locked dependencies (`UV_LOCKED`), so a stale `uv.lock` fails the build. To reproduce a failure locally, run `make lint`, `uv run isort --check-only .`, `make test` and `docker build .`.
+All use the locked dependencies (`UV_LOCKED`), so a stale `uv.lock` fails the build. To reproduce a failure locally, run `uv run pre-commit run --all-files`, `make test` and `docker build .`.
 
 ## Adding an app
 
@@ -92,5 +99,9 @@ uv lock --upgrade && uv sync   # update
 ```
 
 Commit `pyproject.toml` and `uv.lock` together. If you use Docker, rebuild with `docker compose build`.
+
+Dependabot (`.github/dependabot.yml`) opens pull requests each month for Python packages, GitHub Actions, Docker images and pre-commit hooks. To get pull requests for security fixes too, turn on Dependabot alerts and security updates in the repository settings.
+
+It does not cover the files loaded from jsDelivr in `templates/base.html`: update those [by hand](templates.md), with their hashes. It skips new Python versions, which also need `.python-version` and `requires-python`.
 
 Image fields need Pillow, which is not installed: add it with `uv add pillow` when a project first uses one.

@@ -19,14 +19,26 @@ dependencies = [
 [dependency-groups]
 dev = [
     "django-extensions>=3.2.3",
-    "flake8>=7.1.1",
-    "isort>=5.13.2",
+    "pre-commit>=4.7.0",
     "pytest>=8.3.3",
     "pytest-django>=4.9.0",
+    "ruff>=0.17.8",
 ]
 
 [tool.uv]
 package = false
+
+[tool.ruff]
+line-length = 120
+extend-exclude = ["migrations", "logs", "media", "static", "templates"]
+
+[tool.ruff.lint]
+# What flake8 checked (pycodestyle and pyflakes), plus the import order that isort did
+select = ["E", "W", "F", "I"]
+
+[tool.ruff.lint.per-file-ignores]
+# Each environment imports everything from the one it extends
+"conf/settings/*.py" = ["F401", "F403", "F405"]
 
 [tool.pytest.ini_options]
 # --ds wins over DJANGO_SETTINGS_MODULE in the environment, as set in Docker

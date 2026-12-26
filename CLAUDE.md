@@ -28,8 +28,8 @@ uv sync                              # install dependencies into .venv
 make runserver                       # also: migrate, makemigrations, celery, prod-celery, test-celery, shell
 make test                            # pytest
 uv run pytest tests/test_smoke.py::test_public_pages   # single test (or -k <expr>)
-make lint                            # flake8, max line length 120
-make isort
+make lint                            # ruff check, max line length 120
+make fix                             # ruff check --fix, includes import order
 
 docker compose up                    # web (:8000), worker, redis
 ```
@@ -46,7 +46,7 @@ Dependencies live in `pyproject.toml` and `uv.lock`. The Docker environment is a
 - The settings file does not read `.env` itself. It is loaded by the `make` targets or by Compose's `env_file`, so a bare `python manage.py` sees only the shell environment and falls back to defaults (`conf.settings.production`, `DEBUG` off), and production refuses to start without `SECRET_KEY`, `ALLOWED_HOSTS` and `DATABASE_URL`.
 - Docker loads `.env` and then `.env.docker`, which overrides `DATABASE_URL` to reach PostgreSQL on the host machine. There is no database service in Compose.
 - `DJANGO_SETTINGS_MODULE` selects the behaviour; `local` and `development` add `django_extensions` and the `/error/<code>/` preview routes. `ENV` is only a label.
-- pytest is configured in `pyproject.toml`; flake8 and isort in `setup.cfg`.
+- pytest is configured in `pyproject.toml`; Ruff in `pyproject.toml`.
 - Email is configured with `MAILERS`. Do not add `EMAIL_*` settings; Django 6.1 deprecates them and rejects them alongside `MAILERS`.
 
 ## Architecture
