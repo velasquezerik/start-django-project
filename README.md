@@ -74,7 +74,7 @@ The template is released under the [MIT License](LICENSE).
 | Command | Description |
 | --- | --- |
 | `make runserver` | Run the development server |
-| `make migrate` / `make makemigrations` | Database migrations |
+| `make migrate` / `make makemigrations` | Database migrations; `migrate` also creates the default roles |
 | `make shell` | Django shell |
 | `make test` | Run the tests |
 | `make lint` / `make fix` | Check code style, or fix it |

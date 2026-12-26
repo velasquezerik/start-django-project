@@ -106,8 +106,8 @@ What each test file covers, and how to run the tests, is in [Testing](testing.md
 ## Features
 
 - [ ] **FEAT-1 (P3)** Optional social login. Add its link to `templates/partials/sidebar.html`.
-- [ ] **FEAT-2 (P2)** Default roles (groups and permissions), created by a data migration or command.
-- [ ] **FEAT-3 (P3)** User profile page.
+- [x] **FEAT-2 (P2)** Default roles (groups and permissions), created by a data migration or command.
+- [x] **FEAT-3 (P3)** User profile page.
 
 ## Developer experience and maintenance
 

@@ -77,6 +77,8 @@ Tests of an app's code are in that app, in `apps/<name>/tests/`. Tests of `conf/
 | `apps/users/tests/test_users.py` | Creating users and superusers; email is required and unique in any case, also in the admin |
 | `apps/users/tests/test_admin.py` | In the admin: creating a user, assigning groups and permissions, and changing an email, which must be verified again |
 | `apps/users/tests/test_accounts.py` | Password reset and change, email change, ending other sessions, wrong password and rate limits |
+| `apps/users/tests/test_profile.py` | The profile page needs a sign-in, edits only your own name and rejects invalid values |
+| `apps/users/tests/test_roles.py` | `create_roles`, what each default role can do in the admin, and that staff cannot raise their own access |
 | `apps/misc/tests/test_email.py` | Development emails keep links unbroken |
 | `apps/misc/tests/test_htmx.py` | htmx requests send the CSRF token and get only a fragment |
 | `apps/misc/tests/test_celery_autoreload.py` | Reloading stops only the worker it started |

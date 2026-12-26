@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: start-django-project\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 13:48+0000\n"
+"POT-Creation-Date: 2026-12-26 14:10+0000\n"
 "Language: es\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -22,6 +22,18 @@ msgstr "Permisos"
 #: apps/users/admin.py
 msgid "Important dates"
 msgstr "Fechas importantes"
+
+#: apps/users/forms.py
+msgid "First name"
+msgstr "Nombre"
+
+#: apps/users/forms.py
+msgid "Last name"
+msgstr "Apellidos"
+
+#: apps/users/views.py
+msgid "Your profile has been updated."
+msgstr "Tu perfil se ha actualizado."
 
 #: templates/400.html
 msgid "Bad request"
@@ -163,7 +175,12 @@ msgstr "Inicio"
 msgid "Account"
 msgstr "Cuenta"
 
-#: templates/partials/sidebar.html
+#: templates/partials/sidebar.html templates/partials/user_menu.html
+#: templates/users/profile.html
+msgid "Profile"
+msgstr "Perfil"
+
+#: templates/partials/sidebar.html templates/users/profile.html
 msgid "Change Email"
 msgstr "Cambiar correo electrónico"
 
@@ -202,3 +219,15 @@ msgstr "Administrar cuenta"
 #: templates/partials/user_menu.html
 msgid "Sign Out"
 msgstr "Cerrar sesión"
+
+#: templates/users/profile.html
+msgid "Email"
+msgstr "Correo electrónico"
+
+#: templates/users/profile.html
+msgid "Member since"
+msgstr "Miembro desde"
+
+#: templates/users/profile.html
+msgid "Save"
+msgstr "Guardar"

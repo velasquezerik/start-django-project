@@ -14,6 +14,7 @@
             <div class="small text-body-secondary">{{ user.email }}</div>
         </li>
         <li><hr class="dropdown-divider"></li>
+        <li><a class="dropdown-item" href="{% url 'profile' %}">{% translate "Profile" %}</a></li>
         {% url 'account_email' as email_url_ %}
         {% if email_url_ %}
             <li><a class="dropdown-item" href="{{ email_url_ }}">{% translate "Manage Account" %}</a></li>

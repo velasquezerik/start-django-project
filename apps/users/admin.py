@@ -33,6 +33,27 @@ class UserAdmin(CoreUserAdmin):
 
     add_fieldsets = ((None, {"fields": ["email", "first_name", "last_name", "password1", "password2"]}),)
 
+    # Only superusers manage staff accounts and roles. Without this, anyone allowed to
+    # change users could make themselves a superuser, or take over a superuser's account
+    superuser_only_fields = ("is_staff", "is_superuser", "groups", "user_permissions")
+
+    def get_readonly_fields(self, request, obj=None):
+        fields = super().get_readonly_fields(request, obj)
+        if obj is None or request.user.is_superuser:
+            return fields
+        return (*fields, *self.superuser_only_fields)
+
+    def _may_manage(self, request, obj):
+        if obj is None or request.user.is_superuser or obj.pk == request.user.pk:
+            return True
+        return not (obj.is_staff or obj.is_superuser)
+
+    def has_change_permission(self, request, obj=None):
+        return super().has_change_permission(request, obj) and self._may_manage(request, obj)
+
+    def has_delete_permission(self, request, obj=None):
+        return super().has_delete_permission(request, obj) and self._may_manage(request, obj)
+
     def save_model(self, request, obj, form, change):
         super().save_model(request, obj, form, change)
         if change and "email" in form.changed_data:
