@@ -94,10 +94,20 @@ If `EMAIL_BACKEND` is set, it wins over the default of the settings module. With
 
 | Name | Default | Description |
 | --- | --- | --- |
-| `STATIC_URL` / `STATIC_ROOT` | `/static/` / `static/` | Static files |
+| `STATIC_URL` / `STATIC_ROOT` | `/static/` / `staticfiles/` | Address of static files, and where `collectstatic` puts them |
 | `MEDIA_URL` / `MEDIA_ROOT` | `/media/` / `media/` | Uploaded files |
-| `USE_STORAGE` | `off` | Use Google Cloud Storage |
-| `GS_BUCKET_NAME` | placeholder | Bucket name |
+| `STORAGE_BACKEND` | `local` | Where static and uploaded files are kept: `local`, `s3` (Amazon S3) or `gcs` (Google Cloud Storage) |
+| `AWS_STORAGE_BUCKET_NAME` | none | Private bucket for uploads, required with `s3` |
+| `AWS_STATIC_BUCKET_NAME` | none | Public bucket for static files, required with `s3` |
+| `AWS_STATIC_CUSTOM_DOMAIN` | unset | Domain serving the static bucket, such as a CDN |
+| `AWS_S3_REGION_NAME` | unset | Region of the bucket |
+| `AWS_S3_ENDPOINT_URL` | unset | Address of an S3-compatible service |
+| `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` | unset | Credentials. Without them, boto3 uses the server's role |
+| `GS_BUCKET_NAME` | none | Private bucket for uploads, required with `gcs` |
+| `GS_STATIC_BUCKET_NAME` | none | Public bucket for static files, required with `gcs` |
+| `GOOGLE_APPLICATION_CREDENTIALS` | unset | Path of a service account key file. Without it, the server's identity is used |
+| `GS_IAM_SIGN_BLOB` | `off` | Sign upload links through Google's API, needed without a key file |
+| `GS_SA_EMAIL` | unset | Service account that signs, if not the credentials' own |
 
 ## Logging and Sentry
 

@@ -2,6 +2,15 @@
 
 ## Pending
 
+## 2026-12-26 · feat/storage-backends
+
+- Serve local static files in production with WhiteNoise, compressed and with hashed names. `collectstatic` now writes to `staticfiles/`, run when the production image is built, and `static/` holds source files (STOR-5). Run `uv sync` and rebuild the images.
+- Find Google credentials through `GOOGLE_APPLICATION_CREDENTIALS` or the server's identity, and add `GS_IAM_SIGN_BLOB` and `GS_SA_EMAIL` to sign upload links without a key file. `gcpCredential.json` is no longer read unless that variable names it (STOR-4).
+- With `s3` or `gcs`, keep static files in a public bucket (`AWS_STATIC_BUCKET_NAME` or `GS_STATIC_BUCKET_NAME`, now required) with unsigned links, and uploads in a separate private one. Google Cloud Storage no longer overwrites an upload with the same name, and `GS_BUCKET_NAME` has no placeholder default (STOR-3).
+- Cover local, S3 and Google Cloud Storage selection in `tests/test_settings.py`, without network calls (TEST-6).
+- Add Amazon S3 and S3-compatible storage with `STORAGE_BACKEND=s3`, installing `boto3` through `django-storages[s3]`. Uploads with an existing name are renamed, not overwritten (STOR-2). Run `uv sync` and rebuild the images.
+- Choose the storage with `STORAGE_BACKEND=local|gcs` in place of `USE_STORAGE`. `USE_STORAGE=on` now stops Django with a message saying what to set, and so does an unknown backend (STOR-1).
+
 ## 2026-12-26 · feat/production-setup
 
 - Add a Celery result backend (`CELERY_RESULT_BACKEND`), task time limits, and Celery Beat with a daily task that clears expired sessions and retries if the database is unavailable. Beat is a `beat` service in production and runs inside the `make celery` worker in development (PROD-8). Rebuild the images.

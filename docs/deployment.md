@@ -7,7 +7,8 @@ Before deploying a project:
 - Set `DJANGO_SETTINGS_MODULE=conf.settings.production` (the default), `DEBUG=off`, a new `SECRET_KEY`, `ALLOWED_HOSTS`, `DATABASE_URL` and `CSRF_TRUSTED_ORIGINS`. The app does not start without the secret key, the hosts and the database. Commands that run at build time, such as `collectstatic`, need them too. See [Settings modules](configuration.md#settings-modules).
 - Use the [production image](#production-image), or run Gunicorn (`make prod-server`) instead of `runserver`. `docker-compose.yml` runs the development server.
 - Run the worker without autoreload. `docker-compose.yml` runs the autoreloading one.
-- Serve static and media files. With `DEBUG=off` Django does not, so use Google Cloud Storage or a web server in front.
+- Collect the static files (`make static`); the Docker image already has them. WhiteNoise serves them.
+- Serve uploads. With `DEBUG=off` Django does not, so use Amazon S3, Google Cloud Storage or a web server in front.
 - Serve the site over HTTPS. Redirects, secure cookies and HSTS are on by default; behind a proxy, see [HTTPS](configuration.md#https). Check the result with:
 
   ```bash
@@ -72,4 +73,10 @@ The same image runs the other processes, with a different command:
 | Celery worker | `celery -A conf worker -l info` |
 | Celery Beat, only one | `celery -A conf beat -l info --schedule /home/user/beat/schedule` |
 
-The image does not serve static or media files.
+The image serves its static files, but not uploads.
+
+With `STORAGE_BACKEND=s3` or `gcs`, static files are served from the bucket instead. Upload them before starting a new version:
+
+```bash
+docker compose --env-file .env.production -f docker-compose.prod.yml run --rm migrate python manage.py collectstatic --noinput
+```

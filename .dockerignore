@@ -25,6 +25,7 @@ htmlcov
 **/celerybeat-schedule*
 logs/*
 media/*
+staticfiles
 **/node_modules
 
 # Editors and operating system

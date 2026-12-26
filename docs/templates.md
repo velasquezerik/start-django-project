@@ -49,13 +49,13 @@ With the local and development settings you can preview the error pages at `/err
 
 The home page has one example: a form in `templates/partials/htmx_example.html` posts to `apps.misc.views.greeting`, which returns only the `greeting` [template partial](https://docs.djangoproject.com/en/6.1/ref/templates/language/#template-partials). To remove it, delete that template, its `include` in `index.html`, the view, its URL in `conf/urls.py` and its tests in `apps/misc/tests/test_htmx.py`, keeping the first test there.
 
-htmx comes from jsDelivr like the other files, not from django-htmx's `{% htmx_script %}`, which needs static files (STOR-5). By default htmx does not swap in the body of 4xx and 5xx responses.
+htmx comes from jsDelivr like the other files, not from django-htmx's `{% htmx_script %}`. By default htmx does not swap in the body of 4xx and 5xx responses.
 
 ## Brand
 
 The name, logo, favicon and main color come from the `BRAND_*` settings (see [Configuration](configuration.md#brand)). Templates read them as `brand.name`, `brand.logo` and `brand.favicon`.
 
-Put a logo or favicon in `apps/misc/static/img/` and name it `img/<file>`. Like other local static files, they are not served in production yet (STOR-5 in the [roadmap](roadmap.md)).
+Put a logo or favicon in `apps/misc/static/img/` and name it `img/<file>`. On a deployed server, a name that matches no file makes pages fail: see [Static and media files](static-and-media.md#local-files).
 
 `BRAND_COLOR` picks black or white text on buttons for you. It is also used for links, so a very light color is hard to read as text on a light background. The Django admin and `500.html` keep their own colors.
 

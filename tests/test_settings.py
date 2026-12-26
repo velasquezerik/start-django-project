@@ -1,10 +1,13 @@
 import json
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
 
 import pytest
+from cryptography.hazmat.primitives import serialization
+from cryptography.hazmat.primitives.asymmetric import rsa
 from django.conf import settings
 from django.core.mail.backends.smtp import EmailBackend
 
@@ -16,7 +19,7 @@ SMTP = 'django.core.mail.backends.smtp.EmailBackend'
 ISOLATED = (
     'DJANGO_SETTINGS_MODULE', 'DEBUG', 'ENV', 'SECRET_KEY', 'ALLOWED_HOSTS', 'DATABASE_URL', 'EMAIL_', 'SECURE_',
     'SESSION_COOKIE_', 'CSRF_', 'USE_X_', 'BRAND_',
-    'LOG', 'SENTRY_', 'USE_SENTRY', 'CELERY_',
+    'LOG', 'SENTRY_', 'USE_SENTRY', 'CELERY_', 'STORAGE_', 'USE_STORAGE', 'GS_', 'AWS_', 'GOOGLE_', 'STATIC_',
 )
 DEPLOYED = ['development', 'production']
 REQUIRED = {
@@ -28,17 +31,17 @@ SECURITY_SETTINGS = (
 )
 
 
-def run_settings(expression, module, **variables):
+def run_settings(expression, module, setup='', **variables):
     """Evaluate `expression` on a settings module in a new process with these variables."""
-    code = f'import json; from conf.settings import {module} as settings; print(json.dumps({expression}))'
+    code = f'import json; {setup}from conf.settings import {module} as settings; print(json.dumps({expression}))'
     environ = {name: value for name, value in os.environ.items() if not name.startswith(ISOLATED)}
     return subprocess.run(
         [sys.executable, '-c', code], cwd=settings.BASE_DIR, env=environ | variables, capture_output=True, text=True,
     )
 
 
-def load_settings(expression, module, **variables):
-    process = run_settings(expression, module, **variables)
+def load_settings(expression, module, setup='', **variables):
+    process = run_settings(expression, module, setup, **variables)
     assert process.returncode == 0, process.stderr
     return json.loads(process.stdout)
 
@@ -207,6 +210,128 @@ def test_file_logging_creates_its_folder(tmp_path):
 
     assert logging_handlers(LOG_TO_FILE='on', LOGS_ROOT=str(folder)) == [['console', 'file'], ['console', 'file']]
     assert folder.is_dir()
+
+
+STORAGE = '[settings.STORAGE_BACKEND, getattr(settings, "STORAGES", None), getattr(settings, "GS_BUCKET_NAME", None)]'
+@pytest.mark.parametrize('variables', [{}, {'STORAGE_BACKEND': 'local'}, {'USE_STORAGE': 'off'}])
+def test_files_are_stored_locally_by_default(variables):
+    assert load_settings(STORAGE, 'local', **variables) == ['local', None, None]
+
+
+S3 = {'STORAGE_BACKEND': 's3', 'AWS_STORAGE_BUCKET_NAME': 'uploads', 'AWS_STATIC_BUCKET_NAME': 'assets'}
+GCS = {'STORAGE_BACKEND': 'gcs', 'GS_BUCKET_NAME': 'uploads', 'GS_STATIC_BUCKET_NAME': 'assets'}
+
+
+def test_files_can_be_stored_in_google_cloud():
+    backend = 'storages.backends.gcloud.GoogleCloudStorage'
+
+    assert load_settings(STORAGE, 'local', **GCS) == ['gcs', {
+        'default': {'BACKEND': backend, 'OPTIONS': {'file_overwrite': False}},
+        'staticfiles': {'BACKEND': backend, 'OPTIONS': {'bucket_name': 'assets', 'querystring_auth': False}},
+    }, 'uploads']
+
+
+def test_google_signing_options():
+    expression = '[settings.GS_IAM_SIGN_BLOB, settings.GS_SA_EMAIL, getattr(settings, "GS_CREDENTIALS", None)]'
+
+    assert load_settings(expression, 'local', **GCS) == [False, None, None]
+    assert load_settings(
+        expression, 'local', GS_IAM_SIGN_BLOB='on', GS_SA_EMAIL='app@example.com', **GCS,
+    ) == [True, 'app@example.com', None]
+
+
+def test_google_links_use_the_key_file_named_in_the_environment(tmp_path):
+    # A made-up key, to sign without a network call
+    key = rsa.generate_private_key(public_exponent=65537, key_size=2048).private_bytes(
+        serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8, serialization.NoEncryption(),
+    )
+    path = tmp_path / 'key.json'
+    path.write_text(json.dumps({
+        'type': 'service_account', 'project_id': 'a-project', 'private_key': key.decode(),
+        'client_email': 'app@a-project.iam.gserviceaccount.com', 'token_uri': 'https://oauth2.googleapis.com/token',
+    }))
+    setup = 'import django; django.setup(); from django.core.files.storage import storages; '
+
+    links = load_settings(
+        '[storages[name].url("a.css") for name in ("default", "staticfiles")]', 'local', setup=setup,
+        DJANGO_SETTINGS_MODULE='conf.settings.local', GOOGLE_APPLICATION_CREDENTIALS=str(path), **GCS,
+    )
+
+    assert links[0].startswith('https://storage.googleapis.com/uploads/a.css?')
+    assert 'X-Goog-Signature=' in links[0]
+    assert links[1] == 'https://storage.googleapis.com/assets/a.css'
+
+
+def test_files_can_be_stored_in_s3():
+    backend = 'storages.backends.s3.S3Storage'
+
+    assert load_settings(STORAGE.replace('GS_', 'AWS_STORAGE_'), 'local', **S3) == ['s3', {
+        'default': {'BACKEND': backend, 'OPTIONS': {'file_overwrite': False}},
+        'staticfiles': {
+            'BACKEND': backend,
+            'OPTIONS': {'bucket_name': 'assets', 'querystring_auth': False, 'custom_domain': None},
+        },
+    }, 'uploads']
+
+
+def test_s3_links_are_signed_for_uploads_only():
+    # Building a link makes no network call
+    setup = 'import django; django.setup(); from django.core.files.storage import storages; '
+    links = load_settings(
+        '[storages[name].url("a.css") for name in ("default", "staticfiles")]', 'local', setup=setup,
+        DJANGO_SETTINGS_MODULE='conf.settings.local', AWS_S3_REGION_NAME='us-east-1',
+        AWS_ACCESS_KEY_ID='fake', AWS_SECRET_ACCESS_KEY='fake', **S3,
+    )
+
+    assert links[0].startswith('https://uploads.s3.amazonaws.com/a.css?')
+    assert 'Signature=' in links[0]
+    assert links[1] == 'https://assets.s3.amazonaws.com/a.css'
+
+
+@pytest.mark.parametrize('variables,message', [
+    ({'STORAGE_BACKEND': 'azure'}, "STORAGE_BACKEND must be local, s3 or gcs, not 'azure'"),
+    ({'USE_STORAGE': 'on'}, 'USE_STORAGE was replaced'),
+    (S3 | {'AWS_STORAGE_BUCKET_NAME': ''}, 'Set AWS_STORAGE_BUCKET_NAME and AWS_STATIC_BUCKET_NAME'),
+    (S3 | {'AWS_STATIC_BUCKET_NAME': ''}, 'Set AWS_STORAGE_BUCKET_NAME and AWS_STATIC_BUCKET_NAME'),
+    (S3 | {'AWS_STATIC_BUCKET_NAME': 'uploads'}, 'must be different buckets'),
+    (GCS | {'GS_STATIC_BUCKET_NAME': ''}, 'Set GS_BUCKET_NAME and GS_STATIC_BUCKET_NAME'),
+    (GCS | {'GS_STATIC_BUCKET_NAME': 'uploads'}, 'must be different buckets'),
+])
+def test_unusable_storage_settings_stop_django(variables, message):
+    process = run_settings('None', 'local', **variables)
+
+    assert process.returncode != 0
+    assert message in process.stderr
+
+
+@pytest.mark.parametrize('module', DEPLOYED)
+def test_deployed_environments_serve_static_files_with_whitenoise(module):
+    backend = 'settings.STORAGES["staticfiles"]["BACKEND"]'
+
+    assert load_settings(backend, module, **REQUIRED) == 'whitenoise.storage.CompressedManifestStaticFilesStorage'
+    assert load_settings(backend, module, **REQUIRED, **S3) == 'storages.backends.s3.S3Storage'
+
+
+def test_collected_static_files_are_served_with_debug_off(tmp_path):
+    # A page first: it fails if it uses a static file that was not collected
+    setup = (
+        'import django; django.setup(); '
+        'from django.core.management import call_command; '
+        'call_command("collectstatic", interactive=False, verbosity=0); '
+        'from django.templatetags.static import static; from django.test import Client; '
+        'client = Client(); page = client.get("/accounts/login/", secure=True); '
+        'url = static("img/favicon.png"); file = client.get(url, secure=True); '
+    )
+    variables = REQUIRED | {'ALLOWED_HOSTS': 'testserver'}
+
+    page, url, status, cache = load_settings(
+        '[page.status_code, url, file.status_code, file.headers["Cache-Control"]]', 'production', setup=setup,
+        DJANGO_SETTINGS_MODULE='conf.settings.production', STATIC_ROOT=str(tmp_path), **variables,
+    )
+
+    assert (page, status) == (200, 200)
+    assert re.fullmatch(r'/static/img/favicon\.[0-9a-f]{12}\.png', url)
+    assert 'immutable' in cache
 
 
 def sentry_options(**variables):
