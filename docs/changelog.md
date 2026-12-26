@@ -2,6 +2,11 @@
 
 ## Pending
 
+## 2026-12-26 · feat/redis-cache
+
+- Add `ALLAUTH_TRUSTED_PROXY_COUNT`, set to 1 in `.env.production.example`, so that rate limits and the session list use each visitor's address behind a proxy. Add it to an existing `.env.production` (SEC-5).
+- Add `CACHE_URL` for Django's cache, set to Redis by both Compose files, so that every process shares allauth's rate limits. Without it the cache stays in the memory of each process (SEC-3).
+
 ## 2026-12-26 · feat/storage-backends
 
 - Serve local static files in production with WhiteNoise, compressed and with hashed names. `collectstatic` now writes to `staticfiles/`, run when the production image is built, and `static/` holds source files (STOR-5). Run `uv sync` and rebuild the images.

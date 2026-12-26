@@ -19,7 +19,8 @@ SMTP = 'django.core.mail.backends.smtp.EmailBackend'
 ISOLATED = (
     'DJANGO_SETTINGS_MODULE', 'DEBUG', 'ENV', 'SECRET_KEY', 'ALLOWED_HOSTS', 'DATABASE_URL', 'EMAIL_', 'SECURE_',
     'SESSION_COOKIE_', 'CSRF_', 'USE_X_', 'BRAND_',
-    'LOG', 'SENTRY_', 'USE_SENTRY', 'CELERY_', 'STORAGE_', 'USE_STORAGE', 'GS_', 'AWS_', 'GOOGLE_', 'STATIC_',
+    'CACHE_', 'ALLAUTH_', 'LOG', 'SENTRY_', 'USE_SENTRY', 'CELERY_', 'STORAGE_', 'USE_STORAGE', 'GS_', 'AWS_',
+    'GOOGLE_', 'STATIC_',
 )
 DEPLOYED = ['development', 'production']
 REQUIRED = {
@@ -302,6 +303,33 @@ def test_unusable_storage_settings_stop_django(variables, message):
 
     assert process.returncode != 0
     assert message in process.stderr
+
+
+@pytest.mark.parametrize('module', ['local', *DEPLOYED])
+def test_cache_is_in_memory_unless_cache_url_is_set(module):
+    cache = load_settings('settings.CACHES["default"]', module, **REQUIRED)
+
+    assert cache['BACKEND'] == 'django.core.cache.backends.locmem.LocMemCache'
+
+
+def test_trusted_proxy_count_comes_from_the_environment():
+    setting = 'settings.ALLAUTH_TRUSTED_PROXY_COUNT'
+
+    assert load_settings(setting, 'production', **REQUIRED) == 0
+    assert load_settings(setting, 'production', **REQUIRED, ALLAUTH_TRUSTED_PROXY_COUNT='1') == 1
+
+
+def test_cache_url_selects_redis():
+    # Making the cache imports the Redis client, without connecting
+    setup = 'import django; django.setup(); from django.core.cache import cache; '
+
+    assert load_settings(
+        '[settings.CACHES["default"], type(cache._cache).__name__]', 'local', setup=setup,
+        DJANGO_SETTINGS_MODULE='conf.settings.local', CACHE_URL='redis://redis:6379/2',
+    ) == [
+        {'BACKEND': 'django.core.cache.backends.redis.RedisCache', 'LOCATION': 'redis://redis:6379/2'},
+        'RedisCacheClient',
+    ]
 
 
 @pytest.mark.parametrize('module', DEPLOYED)

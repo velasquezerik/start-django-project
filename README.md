@@ -9,13 +9,12 @@ A starting point for web projects built with Django 6.1 and Python 3.14: email-b
 | Accounts | Custom user model that signs in by email, with django-allauth for signup, email verification, password reset and session management | [Users and admin](docs/users-and-admin.md) |
 | Admin and groups | Custom admin site, optionally behind the allauth login | [Users and admin](docs/users-and-admin.md) |
 | Database | PostgreSQL through `DATABASE_URL`, SQLite when it is not set on a local machine | [Database](docs/database.md) |
+| Cache | Redis through `CACHE_URL`, in memory when it is not set | [Configuration](docs/configuration.md#cache) |
 | Background tasks | Celery with Redis as the broker | [Celery](docs/celery.md) |
 | Static and media files | Local folders, Amazon S3 or Google Cloud Storage | [Static and media files](docs/static-and-media.md) |
 | Templates | AdminLTE 4 (Bootstrap 5) layouts that adapt to small screens and to dark mode, with restyled account pages and error pages; English and Spanish | [Templates](docs/templates.md) |
 | Logging and errors | Console, optional log file and Sentry | [Logging and Sentry](docs/logging-and-sentry.md) |
 | Tooling | uv, pytest, Ruff, pre-commit, Docker Compose | [Development](docs/development.md), [Docker](docs/docker.md) |
-
-Not included yet: Redis caching.
 
 ## Quick start
 

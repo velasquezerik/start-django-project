@@ -69,8 +69,9 @@ What each test file covers, and how to run the tests, is in [Testing](testing.md
 
 - [x] **SEC-1 (P1)** Add production settings for HTTPS redirect, secure cookies, HSTS and the proxy SSL header. Check with `manage.py check --deploy`.
 - [x] **SEC-2 (P1)** Turn `ACCOUNT_LOGOUT_ON_GET` off by default, so another site cannot sign users out with a link.
-- [ ] **SEC-3 (P2)** Use Redis as the Django cache. allauth's rate limits rely on the cache, which is currently separate in each process.
+- [x] **SEC-3 (P2)** Use Redis as the Django cache. allauth's rate limits rely on the cache, which is currently separate in each process.
 - [ ] **SEC-4 (P3)** Offer two-factor authentication (`allauth.mfa`), at least for staff. Add its link to `templates/partials/sidebar.html`.
+- [x] **SEC-5 (P1)** Tell allauth how many proxies are in front of the site. Behind one, every visitor had the proxy's address, so they all shared the per-IP rate limits.
 
 ## Production and Docker
 
@@ -128,9 +129,9 @@ Audit against [The Twelve-Factor App](https://12factor.net/), from reading the c
 | I. Codebase | Met | Each project started from the template needs its own repository, as the README says | None |
 | II. Dependencies | Mostly met | Declared and locked with uv. The host also needs `make` | None |
 | III. Config | Partly met | Behaviour grouped by settings module | FAC-2 |
-| IV. Backing services | Mostly met | Database, broker, email and Sentry come from variables. There is no cache service. Production falls back to a SQLite file when `DATABASE_URL` is missing | FAC-10, SEC-3 |
+| IV. Backing services | Mostly met | Database, broker, email and Sentry come from variables. Production falls back to a SQLite file when `DATABASE_URL` is missing | FAC-10 |
 | V. Build, release, run | Not met | CI builds the image but nothing tags or publishes it, and there is no release ID. Development containers run the mounted source | FAC-3 |
-| VI. Processes | Partly met | Sessions are in the database, but uploads go to local disk and rate limits to process memory (`LocMemCache`). The SQLite fallback in production adds state that is lost with the container | FAC-10, STOR-1, STOR-2, SEC-3 |
+| VI. Processes | Partly met | Sessions are in the database, but uploads go to local disk by default. The SQLite fallback in production adds state that is lost with the container | FAC-10, STOR-1, STOR-2 |
 | VII. Port binding | Mostly met | Gunicorn serves HTTP itself, but the port is fixed at 8000 | FAC-5 |
 | VIII. Concurrency | Partly met | Web and worker are separate, but their process counts cannot be configured | FAC-6 |
 | IX. Disposability | Not met | Tasks have no policy for interruption | FAC-7, FAC-8 |

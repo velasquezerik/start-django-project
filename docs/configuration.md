@@ -80,6 +80,16 @@ With the local settings, messages are printed in the server output, as plain tex
 
 If `EMAIL_BACKEND` is set, it wins over the default of the settings module. With SMTP and no server listening, pages that send email fail with "connection refused".
 
+## Cache
+
+| Name | Default | Description |
+| --- | --- | --- |
+| `CACHE_URL` | `locmemcache://` | Django's cache, such as `redis://localhost:6379/2`. Compose sets it |
+
+The default keeps the cache in the memory of each process. allauth counts sign-ins and other requests there to limit them, so with several Gunicorn workers or servers each one counts on its own. Point them all at one Redis, with a database number that Celery does not use.
+
+With Redis set and not reachable, the pages that use the cache, such as signing in, fail with an error. The [health checks](deployment.md#health-checks) do not check it.
+
 ## Celery
 
 | Name | Default | Description |
@@ -135,7 +145,14 @@ If `EMAIL_BACKEND` is set, it wins over the default of the settings module. With
 | `ACCOUNT_LOGOUT_ON_GET` | `off` | Sign out without a confirmation page. Leave off, so other sites cannot sign users out |
 | `ACCOUNT_LOGOUT_ON_PASSWORD_CHANGE` | `on` | Sign out after a password change |
 | `ACCOUNT_USER_MODEL_USERNAME_FIELD` | none | Username field of the user model |
+| `ALLAUTH_TRUSTED_PROXY_COUNT` | `0` | Proxies in front of the site, see [Behind a proxy](#behind-a-proxy) |
 | `ADMIN_LOGIN_USING_ALLAUTH` | `on` | Use the allauth login for the admin |
 | `USERSESSIONS_TRACK_ACTIVITY` | `on` | Keep each session's last activity updated |
 
 `SITE_ID` is fixed at `1` in the settings.
+
+### Behind a proxy
+
+allauth limits sign-ins and other requests by the visitor's IP address. Behind a proxy or load balancer, the address of the connection is the proxy's, so all visitors share one limit. Set `ALLAUTH_TRUSTED_PROXY_COUNT` to the number of proxies the request passes through, such as `1` for the setup in [Deployment](deployment.md#docker-compose-on-one-server) or `2` with a CDN in front of it. allauth then reads the address from `X-Forwarded-For`.
+
+Each of those proxies must set that header or append to it, and visitors must not be able to reach the site around them: otherwise they can send any address and avoid the limits. A count higher than the number of addresses in the header makes those pages fail with an error.
