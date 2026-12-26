@@ -24,7 +24,7 @@ Before deploying a project:
 | Service | Runs |
 | --- | --- |
 | `migrate` | Migrations and default roles, once on each deploy |
-| `web` | Gunicorn on `127.0.0.1:8000` |
+| `web` | Gunicorn on `127.0.0.1:8000`, or the port in `PORT` |
 | `worker` | Celery, without autoreload |
 | `beat` | Celery Beat, which queues the [scheduled tasks](celery.md#scheduled-tasks). Run only one |
 | `db`, `redis` | PostgreSQL 17 and Redis, with their data in volumes |
@@ -36,7 +36,7 @@ Before deploying a project:
    docker compose --env-file .env.production -f docker-compose.prod.yml up -d --build
    ```
 
-3. Put a proxy that serves HTTPS in front of port 8000. It must set `X-Forwarded-Proto` and `X-Forwarded-For`. With more than one proxy, such as a CDN in front, raise [`ALLAUTH_TRUSTED_PROXY_COUNT`](configuration.md#behind-a-proxy).
+3. Put a proxy that serves HTTPS in front of port 8000 (or `PORT`). It must set `X-Forwarded-Proto` and `X-Forwarded-For`. With more than one proxy, such as a CDN in front, raise [`ALLAUTH_TRUSTED_PROXY_COUNT`](configuration.md#behind-a-proxy).
 4. Create the first administrator:
 
    ```bash
@@ -56,14 +56,14 @@ Both answer over plain HTTP and for any host name, so probes need no `ALLOWED_HO
 
 ## Production image
 
-`docker build` gives the production image: the code and the runtime dependencies, without `make`, uv, compilers or development packages. It runs Gunicorn on port 8000.
+`docker build` gives the production image: the code and the runtime dependencies, without `make`, uv, compilers or development packages. It runs Gunicorn on the port in `PORT`, 8000 by default, as set up in `gunicorn.conf.py`.
 
 ```bash
 docker build -t my-project .
 docker run --env-file production.env -p 8000:8000 my-project
 ```
 
-`production.env` holds the variables above. Keep it out of Git and out of the image. Set `WEB_CONCURRENCY` to the number of Gunicorn workers; the default is 1.
+Stop a worker container with `docker stop --time 30`, or the equivalent on your platform, so that it can [return unfinished tasks to the queue](celery.md#interrupted-tasks). `production.env` holds the variables above. Keep it out of Git and out of the image. Set `WEB_CONCURRENCY` to the number of Gunicorn workers (default 1) and `CELERY_WORKER_CONCURRENCY` to the processes of each Celery worker (default one for each CPU). Both are read when the process starts.
 
 The same image runs the other processes, with a different command:
 

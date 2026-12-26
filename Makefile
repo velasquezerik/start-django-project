@@ -20,10 +20,10 @@ makemigrations:
 	$(MANAGE) makemigrations
 
 runserver:
-	$(MANAGE) runserver 0.0.0.0:8000
+	$(RUN) sh -c 'exec python manage.py runserver 0.0.0.0:$${PORT:-8000}'
 
 prod-server:
-	$(RUN) gunicorn conf.wsgi:application --bind 0.0.0.0:8000
+	$(RUN) gunicorn conf.wsgi:application
 
 celery:
 	$(MANAGE) celery_autoreload

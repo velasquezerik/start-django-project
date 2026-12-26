@@ -9,6 +9,8 @@ x-app: &app
     - .env
   # These win over .env, so that it also works on your machine without Docker
   environment:
+    # The same value as in the published port below
+    PORT: ${PORT:-8000}
     DATABASE_URL: postgres://postgres:postgres@db:5432/postgres
     CACHE_URL: redis://redis:6379/2
     CELERY_BROKER_URL: redis://redis:6379/0
@@ -27,14 +29,14 @@ services:
       - ./media:/home/user/app/media
     command: [make, migrate, runserver]
     ports:
-      - 8000:8000
+      - ${PORT:-8000}:${PORT:-8000}
     depends_on:
       db:
         condition: service_healthy
       redis:
         condition: service_healthy
     healthcheck:
-      test: [CMD, python, -c, "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/health/ready/', timeout=3)"]
+      test: [CMD, python, -c, "import os, urllib.request as u; u.urlopen(f'http://127.0.0.1:{os.environ.get(\"PORT\") or 8000}/health/ready/', timeout=3)"]
       interval: 10s
       timeout: 5s
       start_period: 60s

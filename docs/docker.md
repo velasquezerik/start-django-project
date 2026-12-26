@@ -4,7 +4,7 @@
 
 | Service | Runs |
 | --- | --- |
-| `web` | Migrations, then the development server on port 8000 |
+| `web` | Migrations, then the development server on `PORT`, 8000 by default |
 | `worker` | Celery with autoreload |
 | `db` | PostgreSQL 17, with its data in the `db-data` volume |
 | `redis` | The task broker and the cache |

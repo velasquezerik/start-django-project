@@ -2,6 +2,9 @@
 Settings shared by every environment.
 
 Do not select this module. Use local, development, test or production.
+
+Each behaviour has its own variable. The other modules only change defaults, by setting a variable
+that is missing before they import this one, and add what has to differ in code.
 """
 import os
 import re
@@ -84,7 +87,7 @@ SECRET_KEY = env('SECRET_KEY', default='')
 ALLOWED_HOSTS = env.list('ALLOWED_HOSTS', default=[])
 CSRF_TRUSTED_ORIGINS = env.list('CSRF_TRUSTED_ORIGINS', default=[])
 # Preview the error pages at /error/<code>/
-ERROR_PAGE_PREVIEWS = False
+ERROR_PAGE_PREVIEWS = env.bool('ERROR_PAGE_PREVIEWS', default=False)
 AUTH_USER_MODEL = 'users.User'
 AUTH_PASSWORD_VALIDATORS = [
     {'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator'},
@@ -100,6 +103,21 @@ AUTHENTICATION_BACKENDS = (
 )
 LOGIN_URL = env('LOGIN_URL', default='/accounts/login/')
 LOGIN_REDIRECT_URL = env('LOGIN_REDIRECT_URL', default='/')
+
+# -----------------------------------------------------------------------------
+# HTTPS
+# -----------------------------------------------------------------------------
+# Off unless set. The production settings turn the first three on and start HSTS
+SECURE_SSL_REDIRECT = env.bool('SECURE_SSL_REDIRECT', default=False)
+SESSION_COOKIE_SECURE = env.bool('SESSION_COOKIE_SECURE', default=False)
+CSRF_COOKIE_SECURE = env.bool('CSRF_COOKIE_SECURE', default=False)
+# Browsers remember HSTS, so start low and raise it once HTTPS works
+SECURE_HSTS_SECONDS = env.int('SECURE_HSTS_SECONDS', default=0)
+SECURE_HSTS_INCLUDE_SUBDOMAINS = env.bool('SECURE_HSTS_INCLUDE_SUBDOMAINS', default=False)
+SECURE_HSTS_PRELOAD = env.bool('SECURE_HSTS_PRELOAD', default=False)
+# Only safe behind a proxy that always sets or removes X-Forwarded-Proto
+if env.bool('USE_X_FORWARDED_PROTO', default=False):
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
 # -----------------------------------------------------------------------------
 # Databases
@@ -140,6 +158,10 @@ INSTALLED_APPS = [
     'apps.misc',
     'apps.users',
 ]
+
+# Extra management commands, such as shell_plus. A development dependency, not in the production image
+if env.bool('USE_DJANGO_EXTENSIONS', default=False):
+    INSTALLED_APPS.append('django_extensions')
 
 MIDDLEWARE = [
     # First, so that health checks skip the HTTPS redirect and ALLOWED_HOSTS
@@ -192,6 +214,18 @@ CELERY_RESULT_BACKEND = env('CELERY_RESULT_BACKEND', default=None)
 # Seconds. At the soft limit the task gets SoftTimeLimitExceeded and can clean up; at the other it is killed
 CELERY_TASK_SOFT_TIME_LIMIT = env.int('CELERY_TASK_SOFT_TIME_LIMIT', default=300)
 CELERY_TASK_TIME_LIMIT = env.int('CELERY_TASK_TIME_LIMIT', default=360)
+# A task stays in the queue until it has finished, so that one whose worker is stopped or dies runs again.
+# Every task must therefore be safe to run twice
+CELERY_TASK_ACKS_LATE = True
+# Also when its process is killed, such as for using too much memory: retried up to the task's max_retries, so that
+# one that always crashes does not loop for ever
+CELERY_TASK_REJECT_ON_WORKER_LOST = True
+CELERY_TASK_RETRY_ON_WORKER_LOST = True
+# Each process reserves only the task it runs, leaving the rest for other workers
+CELERY_WORKER_PREFETCH_MULTIPLIER = 1
+# Seconds that running tasks get to finish when the worker is stopped, before they go back to the queue. Must be less
+# than the time the platform allows before it kills the worker. Needs REMAP_SIGTERM=SIGQUIT, set in the image
+CELERY_WORKER_SOFT_SHUTDOWN_TIMEOUT = env.float('CELERY_WORKER_SOFT_SHUTDOWN_TIMEOUT', default=20)
 # Tasks that Celery Beat queues on a schedule, in TIME_ZONE
 CELERY_TIMEZONE = TIME_ZONE
 CELERY_BEAT_SCHEDULE = {
@@ -223,6 +257,9 @@ if STORAGE_BACKEND not in ('local', 's3', 'gcs'):
 # Ignoring the old variable would send uploads to the local disk without a word
 if env.bool('USE_STORAGE', default=False):
     raise ImproperlyConfigured('USE_STORAGE was replaced: set STORAGE_BACKEND=gcs and remove it')
+# With local storage, static files served by WhiteNoise compressed and with a hash in the name, so that browsers
+# can keep them. Needs collectstatic, which the Docker image runs when it is built
+STATIC_MANIFEST = env.bool('STATIC_MANIFEST', default=False)
 
 
 def bucket_names(media_variable, static_variable):
@@ -273,6 +310,12 @@ elif STORAGE_BACKEND == 'gcs':
             'BACKEND': 'storages.backends.gcloud.GoogleCloudStorage',
             'OPTIONS': {'bucket_name': GS_STATIC_BUCKET_NAME, 'querystring_auth': False},
         },
+    }
+
+elif STATIC_MANIFEST:
+    STORAGES = {
+        'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
+        'staticfiles': {'BACKEND': 'whitenoise.storage.CompressedManifestStaticFilesStorage'},
     }
 
 # -----------------------------------------------------------------------------

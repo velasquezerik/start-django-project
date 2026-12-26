@@ -13,7 +13,7 @@ Settings are in `conf/settings/` and are read from environment variables with [d
 | `conf.settings.test` | pytest, which selects it itself | Built-in secret key |
 | `conf.settings.production` | Real users. **The default** | Requires `SECRET_KEY`, `ALLOWED_HOSTS` and `DATABASE_URL`, and uses HTTPS |
 
-`base.py` holds everything shared and is not selected directly. Put a value that changes between deploys in a variable, not in a module. A `qa` or staging server uses `production`, with `ENV=qa`.
+`base.py` holds everything shared and is not selected directly. Each behaviour has its own variable, and a module only changes its default, so you can turn any of them on or off without changing modules. Put a value that changes between deploys in a variable, not in a module. A `qa` or staging server uses `production`, with `ENV=qa`.
 
 ## Where variables come from
 
@@ -32,6 +32,10 @@ Start them from `.env.example` and `.env.production.example`. The copies are ign
 | `DJANGO_SETTINGS_MODULE` | `conf.settings.production` | See [Settings modules](#settings-modules) |
 | `ENV` | the module's name | A label for the deploy, such as `qa`, sent to Sentry. It changes no behaviour |
 | `DEBUG` | `off` | Django debug mode |
+| `WEB_CONCURRENCY` | `1` | Number of Gunicorn workers. Gunicorn reads it itself, and does not start if it is set but empty |
+| `PORT` | `8000` | Port the web server listens on, read by Gunicorn, `make runserver` and Compose, which publishes the same one |
+| `ERROR_PAGE_PREVIEWS` | `on` in `local` and `development`, otherwise `off` | Show the error pages at `/error/<code>/` |
+| `USE_DJANGO_EXTENSIONS` | `on` in `local` and `development`, otherwise `off` | Add django-extensions' commands, such as `shell_plus`. It is a development dependency, so the production image cannot turn it on |
 | `SECRET_KEY` | insecure value in `local` and `test` | Signing key. **Required in `development` and `production`** |
 | `ALLOWED_HOSTS` | empty | Host names the site may serve. **Required in `development` and `production`** |
 | `CSRF_TRUSTED_ORIGINS` | empty | Origins trusted for form posts, with scheme |
@@ -61,6 +65,8 @@ A brand belongs to the project rather than to a deploy, so set its defaults in `
 
 ### HTTPS
 
+The defaults below are those of the `production` and `development` settings. With `local`, all of them are off unless set, and `test` ignores them.
+
 | Name | Default | Description |
 | --- | --- | --- |
 | `SECURE_SSL_REDIRECT` | `on` | Redirect HTTP to HTTPS |
@@ -69,8 +75,6 @@ A brand belongs to the project rather than to a deploy, so set its defaults in `
 | `SECURE_HSTS_INCLUDE_SUBDOMAINS` | `off` | Apply HSTS to all subdomains |
 | `SECURE_HSTS_PRELOAD` | `off` | Allow the domain in browser preload lists |
 | `USE_X_FORWARDED_PROTO` | `off` | Trust the proxy's `X-Forwarded-Proto` header |
-
-Only the `development` and `production` settings read these. With `local` and `test`, all of them are off.
 
 If a proxy or load balancer handles HTTPS and forwards plain HTTP, set `USE_X_FORWARDED_PROTO=on`, or every request is redirected forever. Do so only if the proxy always sets or removes that header, because clients can send it too.
 
@@ -97,6 +101,8 @@ With Redis set and not reachable, the pages that use the cache, such as signing 
 | `CELERY_BROKER_URL` | `redis://cache` | `cache` is the Redis host name inside Docker |
 | `CELERY_TASK_ALWAYS_EAGER` | `off` | Run tasks immediately, in the calling process |
 | `CELERY_RESULT_BACKEND` | unset | Where [return values](celery.md#results) are kept, such as `redis://cache/1`. Compose sets it |
+| `CELERY_WORKER_CONCURRENCY` | the number of CPUs | Processes of each Celery worker. Celery reads it itself; `-c` on the command line wins |
+| `CELERY_WORKER_SOFT_SHUTDOWN_TIMEOUT` | `20` | Seconds a stopped worker gives running tasks before returning them to the queue. See [Interrupted tasks](celery.md#interrupted-tasks) |
 | `CELERY_TASK_SOFT_TIME_LIMIT` | `300` | Seconds before a task gets `SoftTimeLimitExceeded` |
 | `CELERY_TASK_TIME_LIMIT` | `360` | Seconds before a task is killed |
 
@@ -106,6 +112,7 @@ With Redis set and not reachable, the pages that use the cache, such as signing 
 | --- | --- | --- |
 | `STATIC_URL` / `STATIC_ROOT` | `/static/` / `staticfiles/` | Address of static files, and where `collectstatic` puts them |
 | `MEDIA_URL` / `MEDIA_ROOT` | `/media/` / `media/` | Uploaded files |
+| `STATIC_MANIFEST` | `on` in `production` and `development`, otherwise `off` | With `local` storage, compress static files and put a hash in their names. Needs `collectstatic` |
 | `STORAGE_BACKEND` | `local` | Where static and uploaded files are kept: `local`, `s3` (Amazon S3) or `gcs` (Google Cloud Storage) |
 | `AWS_STORAGE_BUCKET_NAME` | none | Private bucket for uploads, required with `s3` |
 | `AWS_STATIC_BUCKET_NAME` | none | Public bucket for static files, required with `s3` |

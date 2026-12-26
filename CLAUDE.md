@@ -46,7 +46,7 @@ Dependencies live in `pyproject.toml` and `uv.lock`. The Docker environment is a
 - Settings live in `conf/settings/` (`base`, `local`, `development`, `test`, `production`) and are read from environment variables through `django-environ`. New settings should follow that pattern and be documented in `docs/configuration.md`. `README.md` is the overview and quick start; per-topic guides are in `docs/`.
 - The settings file does not read `.env` itself. It is loaded by the `make` targets or by Compose's `env_file`, so a bare `python manage.py` sees only the shell environment and falls back to defaults (`conf.settings.production`, `DEBUG` off), and production refuses to start without `SECRET_KEY`, `ALLOWED_HOSTS` and `DATABASE_URL`.
 - Compose loads `.env`, and its `environment` block overrides the database, cache and Celery variables to use the `db` and `redis` services.
-- `DJANGO_SETTINGS_MODULE` selects the behaviour; `local` and `development` add `django_extensions` and the `/error/<code>/` preview routes. `ENV` is only a label.
+- Each behaviour has its own variable, read in `base`. `DJANGO_SETTINGS_MODULE` only picks defaults (a module uses `os.environ.setdefault` before importing) and what differs in code, such as production's required variables. `ENV` is only a label.
 - pytest is configured in `pyproject.toml`; Ruff in `pyproject.toml`.
 - Email is configured with `MAILERS`. Do not add `EMAIL_*` settings; Django 6.1 deprecates them and rejects them alongside `MAILERS`.
 
@@ -60,7 +60,7 @@ Dependencies live in `pyproject.toml` and `uv.lock`. The Docker environment is a
 - **Templates**: pages use AdminLTE 4 (Bootstrap 5, from CDN with integrity hashes); the Django admin keeps its own style. allauth is restyled by overriding it in `templates/`: `base.html` → `allauth/layouts/{entrance,manage}.html` → allauth's own `account/base_*.html` and `usersessions/base_manage.html`. allauth pages render widgets through `{% element %}` tags, so change their appearance in `templates/allauth/elements/` instead of editing each page.
 - **HTMX**: htmx 2 from CDN and `django-htmx` (`request.htmx`). `<body>` sends the CSRF token in `hx-headers`. Return fragments with template partials (`template.html#name`); the example is `apps.misc.views.greeting`.
 - **Translations**: `LocaleMiddleware` picks English or Spanish from the browser, and the top bar selector overrides it. Mark new text with `{% translate %}` or `gettext_lazy`, add the Spanish to `locale/es/LC_MESSAGES/django.po`, then run `make messages` and `make compilemessages` and commit both `.po` and `.mo` (the image has no gettext). `500.html` is deliberately plain English HTML.
-- **Celery**: the app is defined in `conf/celery.py` and reads `CELERY_*` settings; tasks go in `<app>/tasks.py` with `@shared_task`. `conf/__init__.py` imports the app so that `.delay()` in the web process uses these settings. Scheduled tasks go in `CELERY_BEAT_SCHEDULE`; only one Beat process may run.
+- **Celery**: the app is defined in `conf/celery.py` and reads `CELERY_*` settings; tasks go in `<app>/tasks.py` with `@shared_task`. Tasks are acknowledged late, so each must be safe to run twice. `conf/__init__.py` imports the app so that `.delay()` in the web process uses these settings. Scheduled tasks go in `CELERY_BEAT_SCHEDULE`; only one Beat process may run.
 
 ## Docker notes
 

@@ -51,6 +51,9 @@ EXPOSE 8000
 # Production: the code and the runtime dependencies, with no build tools
 FROM base AS production
 
+# Makes a Celery worker that is stopped return unfinished tasks to the queue. See docs/celery.md
+ENV REMAP_SIGTERM=SIGQUIT
+
 COPY --from=dependencies /home/user/venv /home/user/venv
 COPY . /home/user/app/
 # Collects the static files that WhiteNoise serves. The values only let the settings load
@@ -63,6 +66,6 @@ USER user
 
 EXPOSE 8000
 
-# Gunicorn reads the number of workers from WEB_CONCURRENCY. Its heartbeat
+# gunicorn.conf.py listens on PORT, 8000 by default. Gunicorn reads the number of workers from WEB_CONCURRENCY. Its heartbeat
 # files go in memory, as a slow container disk can stall the workers
-CMD ["gunicorn", "conf.wsgi:application", "--bind", "0.0.0.0:8000", "--worker-tmp-dir", "/dev/shm", "--access-logfile", "-"]
+CMD ["gunicorn", "conf.wsgi:application", "--worker-tmp-dir", "/dev/shm", "--access-logfile", "-"]

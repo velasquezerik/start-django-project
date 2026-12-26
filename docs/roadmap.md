@@ -128,24 +128,24 @@ Audit against [The Twelve-Factor App](https://12factor.net/), from reading the c
 | --- | --- | --- | --- |
 | I. Codebase | Met | Each project started from the template needs its own repository, as the README says | None |
 | II. Dependencies | Mostly met | Declared and locked with uv. The host also needs `make` | None |
-| III. Config | Partly met | Behaviour grouped by settings module | FAC-2 |
+| III. Config | Met | Each behaviour has its own variable; settings modules only change defaults | None |
 | IV. Backing services | Mostly met | Database, broker, email and Sentry come from variables. Production falls back to a SQLite file when `DATABASE_URL` is missing | FAC-10 |
 | V. Build, release, run | Not met | CI builds the image but nothing tags or publishes it, and there is no release ID. Development containers run the mounted source | FAC-3 |
 | VI. Processes | Partly met | Sessions are in the database, but uploads go to local disk by default. The SQLite fallback in production adds state that is lost with the container | FAC-10, STOR-1, STOR-2 |
-| VII. Port binding | Mostly met | Gunicorn serves HTTP itself, but the port is fixed at 8000 | FAC-5 |
-| VIII. Concurrency | Partly met | Web and worker are separate, but their process counts cannot be configured | FAC-6 |
-| IX. Disposability | Not met | Tasks have no policy for interruption | FAC-7, FAC-8 |
+| VII. Port binding | Met | Gunicorn serves HTTP itself, on the port in `PORT` | None |
+| VIII. Concurrency | Met | Web and worker are separate, with `WEB_CONCURRENCY` and `CELERY_WORKER_CONCURRENCY` for their processes | None |
+| IX. Disposability | Partly met | Interrupted tasks return to the queue, but development containers start processes through `make` | FAC-8 |
 | X. Dev/prod parity | Partly met | SQLite can stand in for PostgreSQL and tasks can run without a broker. Development without Docker and the CI `migrations` job still use SQLite | FAC-9, TEST-8 |
 | XI. Logs | Met | Logs go to the console; a log file is opt-in with `LOG_TO_FILE` | None |
 | XII. Admin processes | Met | Management commands use the same code and settings, and production runs migrations as a one-off step | None |
 
 - [x] **FAC-1 (P3)** Remove system packages the image does not need, such as `git` and the SAML libraries.
-- [ ] **FAC-2 (P2)** Control each behaviour with its own variable, and keep `ENV` as a label. Apply this to `CONF-1`: the factor advises against grouping configuration by environment, so settings modules should only hold what differs in code, with every deploy value read from variables.
+- [x] **FAC-2 (P2)** Control each behaviour with its own variable, and keep `ENV` as a label. Apply this to `CONF-1`: the factor advises against grouping configuration by environment, so settings modules should only hold what differs in code, with every deploy value read from variables.
 - [ ] **FAC-3 (P2)** Build an image once, tag it with a release ID and run that same image in every deploy, with static files collected at build time.
 - [x] **FAC-4 (P2)** Run migrations as a separate one-off release step, not in the web server's start command.
-- [ ] **FAC-5 (P2)** Read the web server's port from `PORT`.
-- [ ] **FAC-6 (P2)** Set Gunicorn workers and Celery concurrency from variables.
-- [ ] **FAC-7 (P2)** Make tasks safe to run twice, and configure late acknowledgement and time limits so an interrupted task returns to the queue.
+- [x] **FAC-5 (P2)** Read the web server's port from `PORT`.
+- [x] **FAC-6 (P2)** Set Gunicorn workers and Celery concurrency from variables.
+- [x] **FAC-7 (P2)** Make tasks safe to run twice, and configure late acknowledgement and time limits so an interrupted task returns to the queue.
 - [ ] **FAC-8 (P2)** Start processes directly in containers, not through `make`, and check that each one shuts down cleanly on `SIGTERM`.
 - [ ] **FAC-9 (P2)** Use PostgreSQL and Redis in development and tests, with the same major versions as production, including the CI jobs.
 - [x] **FAC-10 (P1)** Make production require `DATABASE_URL`, as it already requires `SECRET_KEY` and `ALLOWED_HOSTS`. Without it, `conf.settings.production` uses `db.sqlite3` inside the container, and the data disappears with it.
