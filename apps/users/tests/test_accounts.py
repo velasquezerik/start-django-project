@@ -2,6 +2,7 @@
 import re
 
 import pytest
+from allauth.account.adapter import get_adapter
 from allauth.account.models import EmailAddress
 from django.contrib.auth import get_user_model
 from django.core import mail
@@ -161,3 +162,12 @@ def test_password_reset_requests_are_limited(client, user):
     assert response.status_code == 429
     assert 'Too many requests' in response.content.decode()
     assert len(mail.outbox) == 5
+
+
+# The visitor sent the first address, and the proxy appended the second
+@pytest.mark.parametrize('proxies,address', [(0, '10.0.0.1'), (1, '203.0.113.7')])
+def test_visitor_address_behind_a_proxy(rf, settings, proxies, address):
+    settings.ALLAUTH_TRUSTED_PROXY_COUNT = proxies
+    request = rf.get('/', REMOTE_ADDR='10.0.0.1', HTTP_X_FORWARDED_FOR='198.51.100.9, 203.0.113.7')
+
+    assert get_adapter().get_client_ip(request) == address

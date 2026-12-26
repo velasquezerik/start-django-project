@@ -13,6 +13,7 @@ x-app: &app
     - .env.production
   environment:
     DATABASE_URL: postgres://postgres:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD and pass --env-file .env.production}@db:5432/postgres
+    CACHE_URL: redis://redis:6379/2
     CELERY_BROKER_URL: redis://redis:6379/0
     CELERY_RESULT_BACKEND: redis://redis:6379/1
     CELERY_TASK_ALWAYS_EAGER: "off"

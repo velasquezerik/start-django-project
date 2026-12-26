@@ -7,7 +7,7 @@
 | `web` | Migrations, then the development server on port 8000 |
 | `worker` | Celery with autoreload |
 | `db` | PostgreSQL 17, with its data in the `db-data` volume |
-| `redis` | The task broker |
+| `redis` | The task broker and the cache |
 
 `web` and `worker` build the `dev` stage of the `Dockerfile`, which has `make`, uv and the development dependencies. For servers there is a separate file: see [Deployment](deployment.md#docker-compose-on-one-server).
 
@@ -23,7 +23,7 @@
 
 Open <http://127.0.0.1:8000>.
 
-Compose sets `DATABASE_URL`, `CELERY_BROKER_URL` and `CELERY_TASK_ALWAYS_EAGER` itself, over `.env`, so the same file also works without Docker. The database and Redis are not reachable from your machine; to query the database, run `docker compose exec db psql -U postgres`.
+Compose sets `DATABASE_URL`, `CACHE_URL`, `CELERY_BROKER_URL`, `CELERY_RESULT_BACKEND` and `CELERY_TASK_ALWAYS_EAGER` itself, over `.env`, so the same file also works without Docker. The database and Redis are not reachable from your machine; to query the database, run `docker compose exec db psql -U postgres`.
 
 ## Common tasks
 

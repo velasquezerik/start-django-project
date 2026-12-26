@@ -36,7 +36,7 @@ Before deploying a project:
    docker compose --env-file .env.production -f docker-compose.prod.yml up -d --build
    ```
 
-3. Put a proxy that serves HTTPS in front of port 8000. It must set `X-Forwarded-Proto`.
+3. Put a proxy that serves HTTPS in front of port 8000. It must set `X-Forwarded-Proto` and `X-Forwarded-For`. With more than one proxy, such as a CDN in front, raise [`ALLAUTH_TRUSTED_PROXY_COUNT`](configuration.md#behind-a-proxy).
 4. Create the first administrator:
 
    ```bash

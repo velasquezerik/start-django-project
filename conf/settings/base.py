@@ -110,6 +110,13 @@ DATABASES = {'default': DJANGO_DATABASE_URL}
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 # -----------------------------------------------------------------------------
+# Cache
+# -----------------------------------------------------------------------------
+# allauth counts sign-in attempts here to limit them. The default is kept in memory, separately by each process,
+# so a deploy with more than one needs a shared one, such as redis://redis:6379/2
+CACHES = {'default': env.cache_url('CACHE_URL', default='locmemcache://')}
+
+# -----------------------------------------------------------------------------
 # Applications configuration
 # -----------------------------------------------------------------------------
 INSTALLED_APPS = [
@@ -348,6 +355,9 @@ if USE_SENTRY:
 # -----------------------------------------------------------------------------
 # allauth settings
 # -----------------------------------------------------------------------------
+# Proxies in front of the site, to read the visitor's address from X-Forwarded-For. allauth limits requests by
+# address, so behind a proxy 0 counts all visitors as one. Only safe if each proxy sets or appends to that header
+ALLAUTH_TRUSTED_PROXY_COUNT = env.int('ALLAUTH_TRUSTED_PROXY_COUNT', default=0)
 ACCOUNT_LOGIN_METHODS = set(env.list('ACCOUNT_LOGIN_METHODS', default=['email']))
 ACCOUNT_SIGNUP_FIELDS = env.list('ACCOUNT_SIGNUP_FIELDS', default=['email*', 'password1*', 'password2*'])
 ACCOUNT_CHANGE_EMAIL = env.bool('ACCOUNT_CHANGE_EMAIL', default=True)

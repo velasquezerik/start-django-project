@@ -45,7 +45,7 @@ Dependencies live in `pyproject.toml` and `uv.lock`. The Docker environment is a
 
 - Settings live in `conf/settings/` (`base`, `local`, `development`, `test`, `production`) and are read from environment variables through `django-environ`. New settings should follow that pattern and be documented in `docs/configuration.md`. `README.md` is the overview and quick start; per-topic guides are in `docs/`.
 - The settings file does not read `.env` itself. It is loaded by the `make` targets or by Compose's `env_file`, so a bare `python manage.py` sees only the shell environment and falls back to defaults (`conf.settings.production`, `DEBUG` off), and production refuses to start without `SECRET_KEY`, `ALLOWED_HOSTS` and `DATABASE_URL`.
-- Compose loads `.env`, and its `environment` block overrides the database and Celery variables to use the `db` and `redis` services.
+- Compose loads `.env`, and its `environment` block overrides the database, cache and Celery variables to use the `db` and `redis` services.
 - `DJANGO_SETTINGS_MODULE` selects the behaviour; `local` and `development` add `django_extensions` and the `/error/<code>/` preview routes. `ENV` is only a label.
 - pytest is configured in `pyproject.toml`; Ruff in `pyproject.toml`.
 - Email is configured with `MAILERS`. Do not add `EMAIL_*` settings; Django 6.1 deprecates them and rejects them alongside `MAILERS`.
