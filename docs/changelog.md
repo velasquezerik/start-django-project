@@ -2,6 +2,12 @@
 
 ## Pending
 
+## 2026-12-26 · feat/profile-and-roles
+
+- Add the default roles "Support" and "User managers", defined in `apps/users/roles.py` and created by the new `create_roles` command, which `make migrate` now runs (FEAT-2).
+- In the user admin, let only superusers change staff accounts, staff status, groups and permissions, so that permission to change users no longer allows becoming a superuser.
+- Add a profile page at `/accounts/profile/`, where signed-in users edit their first and last name, with links in the user menu and side menu, Spanish text and tests (FEAT-3).
+
 ## 2026-12-26 · test/coverage-and-docs
 
 - Add `docs/testing.md`: what each test file covers, how to run the tests locally and in Docker, and how to add one. The test list moves there from the roadmap (TEST-1).

@@ -16,6 +16,13 @@
                 </li>
                 {% if user.is_authenticated %}
                     <li class="nav-header text-uppercase">{% translate "Account" %}</li>
+                    {% url 'profile' as profile_url_ %}
+                    <li class="nav-item">
+                        <a class="nav-link{% if request.path == profile_url_ %} active{% endif %}" href="{{ profile_url_ }}">
+                            <i class="nav-icon bi bi-person" aria-hidden="true"></i>
+                            <p>{% translate "Profile" %}</p>
+                        </a>
+                    </li>
                     {% url 'account_email' as email_url_ %}
                     {% if email_url_ %}
                         <li class="nav-item">

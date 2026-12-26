@@ -14,6 +14,7 @@ install:
 
 migrate:
 	$(MANAGE) migrate
+	$(MANAGE) create_roles
 
 makemigrations:
 	$(MANAGE) makemigrations
