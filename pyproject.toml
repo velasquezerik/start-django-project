@@ -21,6 +21,7 @@ dev = [
     "django-extensions>=3.2.3",
     "pre-commit>=4.7.0",
     "pytest>=8.3.3",
+    "pytest-cov>=7.1.0",
     "pytest-django>=4.9.0",
     "ruff>=0.17.8",
 ]
@@ -45,3 +46,15 @@ select = ["E", "W", "F", "I"]
 addopts = "--ds=conf.settings.test"
 python_files = ["tests.py", "test_*.py", "*_tests.py"]
 testpaths = ["apps", "tests"]
+
+[tool.coverage.run]
+# Also reports the files that no test imports
+source = ["apps", "conf"]
+branch = true
+# tests/test_settings.py loads the settings in new processes
+patch = ["subprocess"]
+omit = ["*/migrations/*", "*/tests/*", "*/tests.py"]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true

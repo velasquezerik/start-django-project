@@ -86,7 +86,7 @@ The template is released under the [MIT License](LICENSE).
 apps/        your Django apps (users, misc)
 conf/        settings, URLs, Celery, WSGI and the admin site
 templates/   page templates and allauth overrides
-tests/       smoke tests
+tests/       pytest tests
 docs/        detailed guides
 ```
 
@@ -94,6 +94,7 @@ docs/        detailed guides
 
 - [Configuration](docs/configuration.md): every environment variable
 - [Development](docs/development.md): server, commands, tests, new apps, dependencies
+- [Testing](docs/testing.md): running the tests, what they cover, adding one
 - [Docker](docs/docker.md)
 - [Database](docs/database.md)
 - [Celery](docs/celery.md)

@@ -25,8 +25,8 @@ curl -sS URL | openssl dgst -sha384 -binary | openssl base64 -A
 | `templates/allauth/layouts/entrance.html` | Signup, sign in and similar pages: a centered card without the app shell |
 | `templates/allauth/layouts/manage.html` | Account pages, inside the app shell |
 | `templates/allauth/elements/` | Buttons, forms, fields and other widgets on account pages |
-| `templates/error.html` | Layout of the 403, 404 and 429 pages: code, title, explanation and a link home |
-| `templates/403.html`, `404.html`, `429.html` | One line each, giving `error.html` its code, title and text |
+| `templates/error.html` | Layout of the 400, 403, 404 and 429 pages: code, title, explanation and a link home |
+| `templates/400.html`, `403.html`, `403_csrf.html`, `404.html`, `429.html` | One line each, giving `error.html` its code, title and text |
 | `templates/500.html` | Server error page. It is plain HTML on purpose: it does not extend `base.html`, so it still renders when the app is broken |
 
 A new page extends the shell and fills the `content` block:
@@ -41,13 +41,13 @@ A new page extends the shell and fills the `content` block:
 
 To change how account pages look, edit the elements or layouts. The account pages, emails and messages themselves (`account/` and `usersessions/`) come from allauth, so they are not in `templates/` and an upgrade applies on its own. To change one, copy it from `.venv/lib/python3.14/site-packages/allauth/templates/` to the same path under `templates/` and edit the copy; it then needs comparing with allauth after upgrades.
 
-With the local and development settings you can preview the error pages at `/error/403/`, `/error/404/`, `/error/429/` and `/error/500/`.
+With the local and development settings you can preview the error pages at `/error/400/`, `/error/403/`, `/error/403-csrf/`, `/error/404/`, `/error/429/` and `/error/500/`.
 
 ## HTMX
 
 [django-htmx](https://django-htmx.readthedocs.io/) adds `request.htmx`, so a view can answer htmx with a fragment and a normal request with the whole page. `<body>` in `base.html` sets `hx-headers` with the CSRF token, so htmx can send `POST` and other unsafe requests from any page. If you replace the `body` block, the attribute stays, as it is on the tag around the block.
 
-The home page has one example: a form in `templates/partials/htmx_example.html` posts to `apps.misc.views.greeting`, which returns only the `greeting` [template partial](https://docs.djangoproject.com/en/6.1/ref/templates/language/#template-partials). To remove it, delete that template, its `include` in `index.html`, the view, its URL in `conf/urls.py` and its tests in `tests/test_htmx.py`, keeping the first test there.
+The home page has one example: a form in `templates/partials/htmx_example.html` posts to `apps.misc.views.greeting`, which returns only the `greeting` [template partial](https://docs.djangoproject.com/en/6.1/ref/templates/language/#template-partials). To remove it, delete that template, its `include` in `index.html`, the view, its URL in `conf/urls.py` and its tests in `apps/misc/tests/test_htmx.py`, keeping the first test there.
 
 htmx comes from jsDelivr like the other files, not from django-htmx's `{% htmx_script %}`, which needs static files (STOR-5). By default htmx does not swap in the body of 4xx and 5xx responses.
 

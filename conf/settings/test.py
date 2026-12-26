@@ -1,10 +1,20 @@
-"""Settings for pytest."""
+"""
+Settings for pytest.
+
+They use the defaults in base, whatever is set in the shell or a .env file, so tests behave the same everywhere.
+"""
 import os
 
-# Set before the import: base reads it, also to set up Sentry
-os.environ.setdefault('ENV', 'test')
+import environ
 
-from .base import *  # noqa: E402
-from .base import env  # noqa: E402
+# The only variables read: the database, to test on PostgreSQL, and the name of the deploy
+_variables = {name: os.environ[name] for name in ('DATABASE_URL', 'ENV') if name in os.environ}
+environ.Env.ENVIRON = {'ENV': 'test', **_variables}
+try:
+    from .base import *  # noqa: E402
+finally:
+    environ.Env.ENVIRON = os.environ
 
-SECRET_KEY = env('SECRET_KEY', default='insecure-key-for-tests-only')
+SECRET_KEY = 'insecure-key-for-tests-only'
+# Fast and unsafe: the tests create users and sign in many times
+PASSWORD_HASHERS = ['django.contrib.auth.hashers.MD5PasswordHasher']

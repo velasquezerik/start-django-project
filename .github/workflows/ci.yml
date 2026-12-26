@@ -14,7 +14,7 @@ permissions:
   contents: read
 
 env:
-  # Same settings as `make test`: SQLite, no .env, no network
+  # Same settings as `make test`: SQLite unless a job sets DATABASE_URL, and no .env
   DJANGO_SETTINGS_MODULE: conf.settings.test
   UV_LOCKED: "1"
 
@@ -39,8 +39,34 @@ jobs:
         with:
           enable-cache: true
       - run: uv sync
+      # With the coverage report in the log
       - name: pytest
+        run: uv run pytest --cov
+
+  test-postgres:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync
+      - name: pytest on PostgreSQL
         run: uv run pytest
+        env:
+          DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres
 
   migrations:
     runs-on: ubuntu-latest

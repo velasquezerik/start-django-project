@@ -24,6 +24,7 @@ Then create `.env` with `cp .env.example .env`, as in the [quick start](../READM
 | `make test-celery` | Queue the sample task |
 | `make static` | Collect static files |
 | `make test` | Tests |
+| `make coverage` | Tests with a coverage report |
 | `make rename NAME="My Shop"` | Rename a project started from the template |
 | `make lint` / `make fix` | Check the code with Ruff, or fix what it can |
 | `make hooks` | Install the pre-commit hooks |
@@ -41,11 +42,9 @@ Run `make hooks` once per clone to check each commit with [pre-commit](https://p
 
 ```bash
 make test
-uv run pytest tests/test_smoke.py::test_public_pages   # one test
-uv run pytest -k signup                                # by name
 ```
 
-Tests are configured in `pyproject.toml` and are collected from `apps/` and `tests/`. `make test` does not load `.env`, so they use SQLite and the defaults. They always run with `conf.settings.test`, whatever `DJANGO_SETTINGS_MODULE` says.
+See [Testing](testing.md) for running a single test, running them in Docker, what they cover and how to add one.
 
 ## Renaming a new project
 
@@ -70,12 +69,13 @@ It uses only the standard library, so it works before `uv sync`, and it can be r
 
 ## Continuous integration
 
-`.github/workflows/ci.yml` runs on every pull request and on pushes to `main`, as four parallel jobs:
+`.github/workflows/ci.yml` runs on every pull request and on pushes to `main`, as five parallel jobs:
 
 | Job | Runs |
 | --- | --- |
 | `lint` | `pre-commit run --all-files`, which includes Ruff |
-| `test` | `pytest`, with `conf.settings.test` (SQLite) |
+| `test` | `pytest --cov`, with `conf.settings.test` (SQLite) |
+| `test-postgres` | `pytest` on PostgreSQL 17 |
 | `migrations` | `makemigrations --check --dry-run`, which fails if a model change has no migration |
 | `docker` | Builds the image without pushing it |
 
@@ -87,6 +87,8 @@ All use the locked dependencies (`UV_LOCKED`), so a stale `uv.lock` fails the bu
 mkdir apps/blog
 uv run --env-file .env python manage.py startapp blog apps/blog
 ```
+
+`startapp` creates `apps/blog/tests.py`: replace it with a `tests/` folder holding an empty `__init__.py` and your `test_*.py` files (see [Testing](testing.md#add-a-test)).
 
 Then set `name = 'apps.blog'` in `apps/blog/apps.py`, add `'apps.blog'` to `INSTALLED_APPS` and include its URLs in `conf/urls.py`.
 

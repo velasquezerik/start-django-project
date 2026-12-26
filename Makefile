@@ -7,7 +7,7 @@ RUN = uv run $(if $(wildcard .env),--env-file .env)
 endif
 MANAGE = $(RUN) python manage.py
 
-.PHONY: install migrate makemigrations runserver prod-server celery prod-celery test-celery shell createsuperuser static test lint fix hooks rename messages compilemessages
+.PHONY: install migrate makemigrations runserver prod-server celery prod-celery test-celery shell createsuperuser static test coverage lint fix hooks rename messages compilemessages
 
 install:
 	uv sync
@@ -44,6 +44,10 @@ static:
 
 test:
 	uv run pytest
+
+# Tests, then the lines and branches they did not run
+coverage:
+	uv run pytest --cov
 
 lint:
 	uv run ruff check .
