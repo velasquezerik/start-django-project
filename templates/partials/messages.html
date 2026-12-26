@@ -1,8 +1,17 @@
-{% load allauth %}
-{% for message in messages %}
-    {% element alert level=message.tags %}
-        {% slot message %}
-            {{ message }}
-        {% endslot %}
-    {% endelement %}
-{% endfor %}
+{% load i18n %}
+{# Django messages as toasts. "show" keeps them visible without JavaScript #}
+<div class="toast-container position-fixed bottom-0 end-0 p-3">
+    {% for message in messages %}
+        <div class="toast show border-0 {% if message.level_tag == 'error' %}text-bg-danger{% elif message.level_tag == 'warning' %}text-bg-warning{% elif message.level_tag == 'success' %}text-bg-success{% else %}text-bg-info{% endif %}"
+             {% if message.level_tag == 'error' or message.level_tag == 'warning' %}role="alert" data-bs-autohide="false"{% else %}role="status" data-bs-delay="6000"{% endif %}
+             aria-atomic="true">
+            <div class="d-flex">
+                <div class="toast-body">{{ message }}</div>
+                <button type="button"
+                        class="btn-close me-2 m-auto"
+                        data-bs-dismiss="toast"
+                        aria-label="{% translate 'Close' %}"></button>
+            </div>
+        </div>
+    {% endfor %}
+</div>

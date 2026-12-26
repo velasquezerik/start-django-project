@@ -35,26 +35,6 @@
                             </a>
                         </li>
                     {% endif %}
-                    {% url 'socialaccount_connections' as connections_url_ %}
-                    {% if connections_url_ %}
-                        <li class="nav-item">
-                            <a class="nav-link{% if request.path == connections_url_ %} active{% endif %}"
-                               href="{{ connections_url_ }}">
-                                <i class="nav-icon bi bi-share" aria-hidden="true"></i>
-                                <p>{% translate "Third-Party Accounts" %}</p>
-                            </a>
-                        </li>
-                    {% endif %}
-                    {% url 'mfa_index' as mfa_index_url_ %}
-                    {% if mfa_index_url_ %}
-                        <li class="nav-item">
-                            <a class="nav-link{% if request.path == mfa_index_url_ %} active{% endif %}"
-                               href="{{ mfa_index_url_ }}">
-                                <i class="nav-icon bi bi-shield-lock" aria-hidden="true"></i>
-                                <p>{% translate "Two-Factor Authentication" %}</p>
-                            </a>
-                        </li>
-                    {% endif %}
                     {% url 'usersessions_list' as usersessions_list_url_ %}
                     {% if usersessions_list_url_ %}
                         <li class="nav-item">
@@ -62,6 +42,32 @@
                                href="{{ usersessions_list_url_ }}">
                                 <i class="nav-icon bi bi-pc-display" aria-hidden="true"></i>
                                 <p>{% translate "Sessions" %}</p>
+                            </a>
+                        </li>
+                    {% endif %}
+                {% endif %}
+                {# Staff only, and each entry needs its permission, given directly or through a group #}
+                {% if user.is_staff %}
+                    <li class="nav-header text-uppercase">{% translate "Administration" %}</li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'admin:index' %}">
+                            <i class="nav-icon bi bi-gear" aria-hidden="true"></i>
+                            <p>{% translate "Admin site" %}</p>
+                        </a>
+                    </li>
+                    {% if perms.users.view_user or perms.users.change_user %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'admin:users_user_changelist' %}">
+                                <i class="nav-icon bi bi-people" aria-hidden="true"></i>
+                                <p>{% translate "Users" %}</p>
+                            </a>
+                        </li>
+                    {% endif %}
+                    {% if perms.users.view_group or perms.users.change_group %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'admin:users_group_changelist' %}">
+                                <i class="nav-icon bi bi-person-badge" aria-hidden="true"></i>
+                                <p>{% translate "Groups" %}</p>
                             </a>
                         </li>
                     {% endif %}

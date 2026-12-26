@@ -46,6 +46,8 @@ LANGUAGES = [
     ("en-us", "English"),
     ("es", "Español"),
 ]
+# Remember the language chosen in the selector for a year, not only until the browser closes
+LANGUAGE_COOKIE_AGE = 60 * 60 * 24 * 365
 # Translations of this project's own text; allauth and Django bring their own
 LOCALE_PATHS = [root_path('locale')]
 
@@ -123,6 +125,7 @@ INSTALLED_APPS = [
     'allauth',
     'allauth.account',
     'allauth.usersessions',
+    'django_htmx',
 
     # Local
     'conf.apps.CustomAdminConfig',
@@ -140,6 +143,8 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    # Adds request.htmx
+    'django_htmx.middleware.HtmxMiddleware',
 
     # allauth middleware:
     'allauth.account.middleware.AccountMiddleware',

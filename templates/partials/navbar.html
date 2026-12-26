@@ -12,14 +12,9 @@
             </li>
         </ul>
         <div class="d-flex gap-2 ms-auto text-nowrap">
+            {% include "partials/preferences.html" %}
             {% if user.is_authenticated %}
-                {% url 'account_email' as email_url_ %}
-                {% url 'socialaccount_connections' as socialaccount_url_ %}
-                {% if email_url_ or socialaccount_url_ %}
-                    <a href="{% if email_url_ %}{{ email_url_ }}{% else %}{{ socialaccount_url_ }}{% endif %}"
-                       class="btn btn-sm btn-outline-secondary">{% translate "Manage Account" %}</a>
-                {% endif %}
-                <a href="{% url 'account_logout' %}" class="btn btn-sm btn-danger">{% translate "Sign Out" %}</a>
+                {% include "partials/user_menu.html" %}
             {% else %}
                 <a href="{% url 'account_login' %}" class="btn btn-sm btn-outline-secondary">{% translate "Sign In" %}</a>
                 {% url 'account_signup' as signup_url_ %}

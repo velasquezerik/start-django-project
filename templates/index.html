@@ -3,10 +3,11 @@
 {% block head_title %}{{ brand.name }} | {% translate "Home Page" %}{% endblock head_title %}
 
 {% block content %}
-<div class="card">
+<div class="card mb-3">
     <div class="card-body">
         <h1>{{ brand.name }}</h1>
         <p class="mb-0">{% translate "Welcome to your new project." %}</p>
     </div>
 </div>
+{% include "partials/htmx_example.html" %}
 {% endblock content %}

@@ -1,0 +1,54 @@
+<script>
+    // Toasts: start the timers
+    document.querySelectorAll('.toast').forEach(function (toast) {
+        bootstrap.Toast.getOrCreateInstance(toast).show();
+    });
+
+    // Confirmation dialog, see partials/confirm_dialog.html
+    (function () {
+        var element = document.getElementById('confirm-dialog');
+        var dialog = bootstrap.Modal.getOrCreateInstance(element);
+        var onAccept = null;
+        var accepted = false;
+
+        function ask(question, action) {
+            element.querySelector('[data-confirm-question]').textContent = question;
+            onAccept = action;
+            accepted = false;
+            dialog.show();
+        }
+
+        element.querySelector('[data-confirm-accept]').addEventListener('click', function () {
+            accepted = true;
+            dialog.hide();
+        });
+        element.addEventListener('hidden.bs.modal', function () {
+            if (accepted) onAccept();
+        });
+
+        var confirmed = new WeakSet();
+        document.addEventListener('submit', function (event) {
+            var form = event.target;
+            var submitter = event.submitter;
+            var question = (submitter && submitter.dataset.confirm) || form.dataset.confirm;
+            if (!question || confirmed.delete(form)) return;
+            event.preventDefault();
+            ask(question, function () {
+                confirmed.add(form);
+                form.requestSubmit(submitter);
+            });
+        });
+        document.addEventListener('click', function (event) {
+            var link = event.target.closest('a[data-confirm]');
+            if (!link) return;
+            event.preventDefault();
+            ask(link.dataset.confirm, function () { window.location.assign(link.href); });
+        });
+        // htmx raises this before every request; "question" is the value of hx-confirm
+        document.addEventListener('htmx:confirm', function (event) {
+            if (!event.detail.question) return;
+            event.preventDefault();
+            ask(event.detail.question, function () { event.detail.issueRequest(true); });
+        });
+    })();
+</script>
