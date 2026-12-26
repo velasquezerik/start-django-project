@@ -74,14 +74,14 @@ What each test file covers, and how to run the tests, is in [Testing](testing.md
 
 ## Production and Docker
 
-- [ ] **PROD-1 (P2)** Multi-stage `Dockerfile` without development dependencies or build tools, running Gunicorn. Pin the base image (`python:3.14` floats).
-- [ ] **PROD-2 (P2)** Separate Compose files for development and production, with PostgreSQL, health checks and pinned image versions (`redis` has no tag today).
-- [ ] **PROD-3 (P2)** Use `nginx/default.conf` with correct paths, or remove it and its README mention.
-- [ ] **PROD-4 (P2)** Add a health check endpoint.
-- [ ] **PROD-5 (P2)** Log to the console in production, and make file logging optional. Today a missing `logs/` folder (or an unwritable `LOGS_ROOT`) stops Django from starting: "Unable to configure handler 'file'".
-- [ ] **PROD-6 (P2)** Sentry: configure release, sample rate and personal data, and include Celery.
+- [x] **PROD-1 (P2)** Multi-stage `Dockerfile` without development dependencies or build tools, running Gunicorn. Pin the base image (`python:3.14` floats).
+- [x] **PROD-2 (P2)** Separate Compose files for development and production, with PostgreSQL, health checks and pinned image versions (`redis` has no tag today).
+- [x] **PROD-3 (P2)** Use `nginx/default.conf` with correct paths, or remove it and its README mention.
+- [x] **PROD-4 (P2)** Add a health check endpoint.
+- [x] **PROD-5 (P2)** Log to the console in production, and make file logging optional. Today a missing `logs/` folder (or an unwritable `LOGS_ROOT`) stops Django from starting: "Unable to configure handler 'file'".
+- [x] **PROD-6 (P2)** Sentry: configure release, sample rate and personal data, and include Celery.
 - [x] **PROD-7 (P1)** Replace `celery_autoreload`, which kills every `bin/celery` process on the machine. Give production a plain worker command.
-- [ ] **PROD-8 (P3)** Celery: result backend, time limits, retries and scheduled tasks with Celery Beat.
+- [x] **PROD-8 (P3)** Celery: result backend, time limits, retries and scheduled tasks with Celery Beat.
 
 ## Templates and HTMX
 
@@ -126,22 +126,22 @@ Audit against [The Twelve-Factor App](https://12factor.net/), from reading the c
 | Factor | Status | Gap | Tasks |
 | --- | --- | --- | --- |
 | I. Codebase | Met | Each project started from the template needs its own repository, as the README says | None |
-| II. Dependencies | Mostly met | Declared and locked with uv. The host also needs `make`, and the image installs system packages nothing uses | FAC-1, PROD-1, DX-4 |
+| II. Dependencies | Mostly met | Declared and locked with uv. The host also needs `make` | None |
 | III. Config | Partly met | Credentials read from a file, behaviour grouped by settings module | STOR-4, FAC-2 |
 | IV. Backing services | Mostly met | Database, broker, email and Sentry come from variables. There is no cache service, and storage cannot be swapped by configuration. Production falls back to a SQLite file when `DATABASE_URL` is missing | FAC-10, SEC-3, STOR-1, STOR-2 |
-| V. Build, release, run | Not met | CI builds the image but nothing tags or publishes it, and there is no release step or release ID. Containers run the mounted source | PROD-1, FAC-3, FAC-4 |
-| VI. Processes | Partly met | Sessions are in the database, but uploads and logs go to local disk and rate limits to process memory (`LocMemCache`). The SQLite fallback in production adds state that is lost with the container | FAC-10, STOR-1, STOR-2, SEC-3, PROD-5 |
+| V. Build, release, run | Not met | CI builds the image but nothing tags or publishes it, and there is no release ID. Development containers run the mounted source | FAC-3 |
+| VI. Processes | Partly met | Sessions are in the database, but uploads go to local disk and rate limits to process memory (`LocMemCache`). The SQLite fallback in production adds state that is lost with the container | FAC-10, STOR-1, STOR-2, SEC-3 |
 | VII. Port binding | Mostly met | Gunicorn serves HTTP itself, but the port is fixed at 8000 | FAC-5 |
-| VIII. Concurrency | Partly met | Web and worker are separate, but their process counts cannot be configured | FAC-6, PROD-2 |
+| VIII. Concurrency | Partly met | Web and worker are separate, but their process counts cannot be configured | FAC-6 |
 | IX. Disposability | Not met | Tasks have no policy for interruption | FAC-7, FAC-8 |
-| X. Dev/prod parity | Partly met | SQLite can stand in for PostgreSQL, tasks can run without a broker, and image versions float. Development and the CI `migrations` job still use SQLite | FAC-9, PROD-2, TEST-8 |
-| XI. Logs | Not met | The app writes and rotates its own log file in every environment, and fails to start without the folder | PROD-5 |
-| XII. Admin processes | Mostly met | Management commands use the same code and settings, but migrations run as part of starting the web server | FAC-4 |
+| X. Dev/prod parity | Partly met | SQLite can stand in for PostgreSQL and tasks can run without a broker. Development without Docker and the CI `migrations` job still use SQLite | FAC-9, TEST-8 |
+| XI. Logs | Met | Logs go to the console; a log file is opt-in with `LOG_TO_FILE` | None |
+| XII. Admin processes | Met | Management commands use the same code and settings, and production runs migrations as a one-off step | None |
 
-- [ ] **FAC-1 (P3)** Remove system packages the image does not need, such as `git` and the SAML libraries.
+- [x] **FAC-1 (P3)** Remove system packages the image does not need, such as `git` and the SAML libraries.
 - [ ] **FAC-2 (P2)** Control each behaviour with its own variable, and keep `ENV` as a label. Apply this to `CONF-1`: the factor advises against grouping configuration by environment, so settings modules should only hold what differs in code, with every deploy value read from variables.
 - [ ] **FAC-3 (P2)** Build an image once, tag it with a release ID and run that same image in every deploy, with static files collected at build time.
-- [ ] **FAC-4 (P2)** Run migrations as a separate one-off release step, not in the web server's start command.
+- [x] **FAC-4 (P2)** Run migrations as a separate one-off release step, not in the web server's start command.
 - [ ] **FAC-5 (P2)** Read the web server's port from `PORT`.
 - [ ] **FAC-6 (P2)** Set Gunicorn workers and Celery concurrency from variables.
 - [ ] **FAC-7 (P2)** Make tasks safe to run twice, and configure late acknowledgement and time limits so an interrupted task returns to the queue.

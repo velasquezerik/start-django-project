@@ -2,6 +2,17 @@
 
 ## Pending
 
+## 2026-12-26 · feat/production-setup
+
+- Add a Celery result backend (`CELERY_RESULT_BACKEND`), task time limits, and Celery Beat with a daily task that clears expired sessions and retries if the database is unavailable. Beat is a `beat` service in production and runs inside the `make celery` worker in development (PROD-8). Rebuild the images.
+- Configure Sentry in `conf/sentry.py`: release, error and trace sample rates, and Celery. Personal data is no longer sent unless `SENTRY_SEND_PII=on`, and password reset and confirmation keys are always removed from URLs (PROD-6).
+- Log to the console only, and write `logs/django.log` only with `LOG_TO_FILE=on`, creating the folder if it is missing. Library warnings are now formatted like other logs (PROD-5).
+- Add PostgreSQL 17 and health checks to the development Compose file, pin the Postgres and Redis images, and remove `.env.docker` and its example. Add `docker-compose.prod.yml` and `.env.production.example`, with migrations as a one-off step, whose names `make rename` changes too (PROD-2, FAC-4). The development database starts empty.
+- Make the tests ignore a `CELERY_BROKER_URL` set in the environment.
+- Add health checks: `/health/` for liveness and `/health/ready/`, which also queries the database, answered before the HTTPS redirect and `ALLOWED_HOSTS` check (PROD-4).
+- Remove `nginx/default.conf`, which Compose did not run and whose paths did not match the image, and its mentions in the docs (PROD-3).
+- Make the `Dockerfile` multi-stage, with a pinned `python:3.14.11-slim-trixie` base. The default image is for production: Gunicorn, with no development dependencies, compilers, `git` or SAML libraries, and `logs/` and `media/` writable by the app. Compose builds the `dev` stage, and CI builds both (PROD-1, FAC-1). Run `docker compose build`.
+
 ## 2026-12-26 · feat/profile-and-roles
 
 - Add the default roles "Support" and "User managers", defined in `apps/users/roles.py` and created by the new `create_roles` command, which `make migrate` now runs (FEAT-2).

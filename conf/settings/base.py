@@ -7,6 +7,7 @@ import os
 import re
 
 import environ
+from celery.schedules import crontab
 from django.core.exceptions import ImproperlyConfigured
 
 env = environ.Env()
@@ -134,6 +135,8 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
+    # First, so that health checks skip the HTTPS redirect and ALLOWED_HOSTS
+    'apps.misc.middleware.HealthCheckMiddleware',
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     # Picks the language from the browser, after the session and before the URLs are resolved
@@ -175,6 +178,19 @@ TEMPLATES = [
 # -----------------------------------------------------------------------------
 CELERY_BROKER_URL = env('CELERY_BROKER_URL', default='redis://cache')
 CELERY_TASK_ALWAYS_EAGER = env('CELERY_TASK_ALWAYS_EAGER', default=False)
+# Where return values are kept, for a day. Unset keeps none
+CELERY_RESULT_BACKEND = env('CELERY_RESULT_BACKEND', default=None)
+# Seconds. At the soft limit the task gets SoftTimeLimitExceeded and can clean up; at the other it is killed
+CELERY_TASK_SOFT_TIME_LIMIT = env.int('CELERY_TASK_SOFT_TIME_LIMIT', default=300)
+CELERY_TASK_TIME_LIMIT = env.int('CELERY_TASK_TIME_LIMIT', default=360)
+# Tasks that Celery Beat queues on a schedule, in TIME_ZONE
+CELERY_TIMEZONE = TIME_ZONE
+CELERY_BEAT_SCHEDULE = {
+    'clear-expired-sessions': {
+        'task': 'apps.misc.tasks.clear_expired_sessions',
+        'schedule': crontab(hour=3, minute=0),
+    },
+}
 
 # -----------------------------------------------------------------------------
 # Static & Media Files
@@ -205,6 +221,8 @@ if USE_STORAGE:
 # -----------------------------------------------------------------------------
 # Logging
 # -----------------------------------------------------------------------------
+# The console is always used, for the platform to collect. LOG_TO_FILE adds a rotating file
+LOG_TO_FILE = env.bool('LOG_TO_FILE', default=False)
 LOGS_ROOT = env('LOGS_ROOT', default=root_path('logs'))
 LOGGING = {
     'version': 1,
@@ -213,9 +231,6 @@ LOGGING = {
         'console_format': {
             'format': '%(name)-12s %(levelname)-8s %(message)s'
         },
-        'file_format': {
-            'format': '%(asctime)s %(name)-12s %(levelname)-8s %(message)s'
-        }
     },
     'handlers': {
         'console': {
@@ -223,29 +238,42 @@ LOGGING = {
             'class': 'logging.StreamHandler',
             'formatter': 'console_format'
         },
-        'file': {
-            'level': 'INFO',
-            'class': 'logging.handlers.RotatingFileHandler',
-            'filename': os.path.join(LOGS_ROOT, 'django.log'),
-            'maxBytes': 1024 * 1024 * 15,  # 15MB
-            'backupCount': 10,
-            'formatter': 'file_format',
-        },
+    },
+    # Warnings and errors from libraries
+    'root': {
+        'level': 'WARNING',
+        'handlers': ['console'],
     },
     'loggers': {
         'django': {
             'level': 'INFO',
-            'handlers': ['console', 'file'],
+            'handlers': ['console'],
             'propagate': False,
         },
         'apps': {
             'level': 'DEBUG',
-            'handlers': ['console', 'file'],
+            'handlers': ['console'],
             'propagate': False,
         }
 
     }
 }
+
+if LOG_TO_FILE:
+    os.makedirs(LOGS_ROOT, exist_ok=True)
+    LOGGING['formatters']['file_format'] = {
+        'format': '%(asctime)s %(name)-12s %(levelname)-8s %(message)s'
+    }
+    LOGGING['handlers']['file'] = {
+        'level': 'INFO',
+        'class': 'logging.handlers.RotatingFileHandler',
+        'filename': os.path.join(LOGS_ROOT, 'django.log'),
+        'maxBytes': 1024 * 1024 * 15,  # 15MB
+        'backupCount': 10,
+        'formatter': 'file_format',
+    }
+    for logger in (LOGGING['root'], *LOGGING['loggers'].values()):
+        logger['handlers'].append('file')
 
 # -----------------------------------------------------------------------------
 # Sentry
@@ -253,13 +281,18 @@ LOGGING = {
 USE_SENTRY = env.bool('USE_SENTRY', default=False)
 
 if USE_SENTRY:
-    import sentry_sdk
-    from sentry_sdk.integrations.django import DjangoIntegration
+    from conf import sentry
 
-    sentry_sdk.init(
+    sentry.init(
         dsn=env('SENTRY_DSN'),
-        integrations=[DjangoIntegration()],
-        environment=ENV
+        environment=ENV,
+        # The version of the code, such as a tag or commit. The image has no .git to read it from
+        release=env('SENTRY_RELEASE', default=None),
+        # Share of errors sent, from 0 to 1
+        sample_rate=env.float('SENTRY_SAMPLE_RATE', default=1.0),
+        # Share of requests and tasks traced for performance. Unset turns tracing off
+        traces_sample_rate=env.float('SENTRY_TRACES_SAMPLE_RATE', default=None),
+        send_pii=env.bool('SENTRY_SEND_PII', default=False),
     )
 
 # -----------------------------------------------------------------------------

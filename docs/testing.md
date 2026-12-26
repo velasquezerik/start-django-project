@@ -60,7 +60,7 @@ docker run --rm -v "$PWD":/home/user/app dev_server pytest apps/users           
 
 `dev_server` is the name of the web image in `docker-compose.yml`; `make rename` changes it to `<slug>-web`. Build again after changing dependencies.
 
-This runs on SQLite. `docker compose run` and `docker compose exec` pass in `.env.docker`, so with them the tests use its `DATABASE_URL`, and need that PostgreSQL server to be running.
+This runs on SQLite. `docker compose run web pytest` and `docker compose exec web pytest` run on the PostgreSQL of the Compose file instead, as they pass in its `DATABASE_URL`.
 
 The image has no gettext, so the translation catalog test is skipped. Run it locally after changing translations.
 
@@ -79,9 +79,11 @@ Tests of an app's code are in that app, in `apps/<name>/tests/`. Tests of `conf/
 | `apps/users/tests/test_accounts.py` | Password reset and change, email change, ending other sessions, wrong password and rate limits |
 | `apps/users/tests/test_profile.py` | The profile page needs a sign-in, edits only your own name and rejects invalid values |
 | `apps/users/tests/test_roles.py` | `create_roles`, what each default role can do in the admin, and that staff cannot raise their own access |
+| `apps/misc/tests/test_health.py` | Health checks answer any host over HTTP, and readiness fails without the database |
 | `apps/misc/tests/test_email.py` | Development emails keep links unbroken |
 | `apps/misc/tests/test_htmx.py` | htmx requests send the CSRF token and get only a fragment |
 | `apps/misc/tests/test_celery_autoreload.py` | Reloading stops only the worker it started |
+| `apps/misc/tests/test_tasks.py` | Only expired sessions are cleared, and scheduled tasks exist |
 | `tests/test_smoke.py` | Public and signed-in pages respond; signup, email confirmation and sign-in; signing out needs a POST; the admin login goes through allauth; Celery reads Django's settings and the sample task runs |
 | `tests/test_settings.py` | Settings modules load; email and database choices; required variables and HTTPS on deployed servers; debugging extras; test settings ignore the environment |
 | `tests/test_forms.py` | Form fields keep their state, show errors and never repeat a password; "remember me" works |
@@ -90,6 +92,7 @@ Tests of an app's code are in that app, in `apps/<name>/tests/`. Tests of `conf/
 | `tests/test_menus.py` | The user menu, and which admin links each role sees |
 | `tests/test_preferences.py` | Theme and language selectors, and the confirmation dialog |
 | `tests/test_i18n.py` | Spanish pages, the browser's language and the translation catalogs |
+| `tests/test_sentry.py` | Password reset and confirmation keys are removed before sending to Sentry |
 | `tests/test_brand.py` | Brand name, logo, favicon and color |
 | `tests/test_rename_project.py` | `make rename`, on a temporary copy of the files |
 

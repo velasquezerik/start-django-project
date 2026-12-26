@@ -31,6 +31,10 @@ updates:
     directory: /
     schedule:
       interval: monthly
+    ignore:
+      # A new major PostgreSQL cannot read the old data: upgrade it by hand
+      - dependency-name: postgres
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: pre-commit
     directory: /

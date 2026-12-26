@@ -62,6 +62,7 @@ The name is the text people see; the slug is the package name and Docker image p
 | --- | --- |
 | `pyproject.toml` | `name` (the slug) and `description`; `uv lock` then updates `uv.lock` |
 | `docker-compose.yml` | Image names `<slug>-web` and `<slug>-worker` |
+| `docker-compose.prod.yml` | Project name `<slug>-prod` and image name `<slug>` |
 | `conf/settings/base.py` | Default of `BRAND_NAME` |
 | `README.md` | First heading |
 

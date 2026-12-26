@@ -6,7 +6,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
 FILES = [
-    'pyproject.toml', 'docker-compose.yml', 'README.md', 'conf/settings/base.py',
+    'pyproject.toml', 'docker-compose.yml', 'docker-compose.prod.yml', 'README.md', 'conf/settings/base.py',
 ]
 
 spec = importlib.util.spec_from_file_location('rename_project', ROOT / 'scripts' / 'rename_project.py')
@@ -38,7 +38,10 @@ def test_rename_updates_every_place(project):
     assert 'description = "My Shop"' in read(project, 'pyproject.toml')
     compose = read(project, 'docker-compose.yml')
     assert 'image: my-shop-web' in compose and 'image: my-shop-worker' in compose
-    assert 'image: redis' in compose
+    assert 'image: redis:' in compose and 'image: postgres:' in compose
+    production = read(project, 'docker-compose.prod.yml')
+    assert 'name: my-shop-prod\n' in production and '  image: my-shop\n' in production
+    assert 'image: redis:' in production and 'image: postgres:' in production
     assert "BRAND_NAME = env('BRAND_NAME', default=\"My Shop\")" in read(project, 'conf/settings/base.py')
     assert read(project, 'README.md').startswith('# My Shop\n')
 

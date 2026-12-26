@@ -1,0 +1,113 @@
+# Production, on a single server. It stands alone: see docs/deployment.md
+#   docker compose --env-file .env.production -f docker-compose.prod.yml up -d --build
+
+# Keeps its containers and data apart from development in the same folder
+name: start-django-project-prod
+
+# What web, worker and migrate share
+x-app: &app
+  image: start-django-project
+  # Built here, not downloaded from a registry
+  pull_policy: never
+  env_file:
+    - .env.production
+  environment:
+    DATABASE_URL: postgres://postgres:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD and pass --env-file .env.production}@db:5432/postgres
+    CELERY_BROKER_URL: redis://redis:6379/0
+    CELERY_RESULT_BACKEND: redis://redis:6379/1
+    CELERY_TASK_ALWAYS_EAGER: "off"
+  volumes:
+    - media:/home/user/app/media
+
+services:
+  # Runs once on each deploy, before the new web and worker start
+  migrate:
+    <<: *app
+    pull_policy: build
+    build:
+      context: .
+      target: production
+    command: [sh, -c, "python manage.py migrate && python manage.py create_roles"]
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    <<: *app
+    # Only reachable from this machine: put a proxy that serves HTTPS in front
+    ports:
+      - 127.0.0.1:8000:8000
+    restart: unless-stopped
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/health/ready/', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      start_period: 30s
+      start_interval: 2s
+
+  worker:
+    <<: *app
+    command: [celery, -A, conf, worker, -l, info]
+    restart: unless-stopped
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: [CMD-SHELL, "celery -A conf inspect ping -d celery@$$HOSTNAME"]
+      interval: 60s
+      timeout: 30s
+      start_period: 30s
+      start_interval: 5s
+
+  # Queues the scheduled tasks. Run only one, or each task is queued twice
+  beat:
+    <<: *app
+    command: [celery, -A, conf, beat, -l, info, --schedule, /home/user/beat/schedule]
+    # Remembers the last runs across deploys
+    volumes:
+      - beat-data:/home/user/beat
+    restart: unless-stopped
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+
+  db:
+    image: postgres:17.12-trixie
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    restart: unless-stopped
+    healthcheck:
+      test: [CMD, pg_isready, -h, 127.0.0.1, -U, postgres]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:8.12.2-trixie
+    # Keeps queued tasks across restarts
+    command: [redis-server, --appendonly, "yes"]
+    volumes:
+      - redis-data:/data
+    restart: unless-stopped
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  db-data:
+  redis-data:
+  media:
+  beat-data:

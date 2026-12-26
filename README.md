@@ -12,7 +12,7 @@ A starting point for web projects built with Django 6.1 and Python 3.14: email-b
 | Background tasks | Celery with Redis as the broker | [Celery](docs/celery.md) |
 | Static and media files | Local folders or Google Cloud Storage | [Static and media files](docs/static-and-media.md) |
 | Templates | AdminLTE 4 (Bootstrap 5) layouts that adapt to small screens and to dark mode, with restyled account pages and error pages; English and Spanish | [Templates](docs/templates.md) |
-| Logging and errors | Console and rotating log file, optional Sentry | [Logging and Sentry](docs/logging-and-sentry.md) |
+| Logging and errors | Console, optional log file and Sentry | [Logging and Sentry](docs/logging-and-sentry.md) |
 | Tooling | uv, pytest, Ruff, pre-commit, Docker Compose | [Development](docs/development.md), [Docker](docs/docker.md) |
 
 Not included yet: Redis caching, S3 storage, predefined roles and a production setup (see [Deployment](docs/deployment.md)).
@@ -78,7 +78,7 @@ The template is released under the [MIT License](LICENSE).
 | `make shell` | Django shell |
 | `make test` | Run the tests |
 | `make lint` / `make fix` | Check code style, or fix it |
-| `docker compose up` | Run the web server, worker and Redis in Docker |
+| `docker compose up` | Run the web server, worker, PostgreSQL and Redis in Docker |
 
 ## Project layout
 

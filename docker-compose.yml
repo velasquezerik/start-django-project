@@ -1,68 +1,77 @@
+# Development. For production, see docker-compose.prod.yml
+
+# What web and worker share
+x-app: &app
+  build:
+    context: .
+    target: dev
+  env_file:
+    - .env
+  # These win over .env, so that it also works on your machine without Docker
+  environment:
+    DATABASE_URL: postgres://postgres:postgres@db:5432/postgres
+    CELERY_BROKER_URL: redis://redis:6379/0
+    CELERY_RESULT_BACKEND: redis://redis:6379/1
+    CELERY_TASK_ALWAYS_EAGER: "off"
+    MEDIA_ROOT: /home/user/app/media
+    LOGS_ROOT: /home/user/app/logs
+
 services:
   web:
     image: dev_server
-    build:
-      context: .
-      dockerfile: Dockerfile
+    <<: *app
     volumes:
       - .:/home/user/app
       - ./logs/web:/home/user/app/logs
       - ./media:/home/user/app/media
-    # command: gunicorn conf.wsgi:application --bind 0.0.0.0:8000
-    # command: python manage.py runserver 0.0.0.0:8000
-    command:
-      - make
-      - migrate
-      - runserver
+    command: [make, migrate, runserver]
     ports:
       - 8000:8000
-    env_file:
-      - .env
-      - .env.docker
-    environment:
-      - MEDIA_ROOT=/home/user/app/media
-      - LOGS_ROOT=/home/user/app/logs
-    links:
-      - redis:cache
-    networks:
-      - backend
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/health/ready/', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      start_period: 60s
+      start_interval: 2s
 
   worker:
     image: dev_worker
-    build:
-      context: .
-      dockerfile: Dockerfile
+    <<: *app
     volumes:
       - .:/home/user/app
       - ./logs/worker:/home/user/app/logs
       - ./media:/home/user/app/media
-    # command: python manage.py celery_autoreload
-    command:
-      - make
-      - celery
-    env_file:
-      - .env
-      - .env.docker
-    environment:
-      - MEDIA_ROOT=/home/user/app/media
-      - LOGS_ROOT=/home/user/app/logs
-    links:
-      - redis:cache
-    networks:
-      - backend
+    command: [make, celery]
+    # A healthy web has run the migrations
     depends_on:
-      redis:
-        condition: service_started
       web:
-        condition: service_started
+        condition: service_healthy
+
+  db:
+    image: postgres:17.12-trixie
+    environment:
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      # Over TCP, which the temporary server of the first start does not listen on
+      test: [CMD, pg_isready, -h, 127.0.0.1, -U, postgres]
+      interval: 5s
+      timeout: 5s
+      retries: 10
 
   redis:
-    image: redis
-    expose:
-      - 6379
-    networks:
-      - backend
+    image: redis:8.12.2-trixie
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 5s
+      timeout: 5s
+      retries: 10
 
-networks:
-  backend:
-    driver: bridge
+volumes:
+  db-data:

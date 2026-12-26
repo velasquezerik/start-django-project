@@ -16,6 +16,7 @@ SMTP = 'django.core.mail.backends.smtp.EmailBackend'
 ISOLATED = (
     'DJANGO_SETTINGS_MODULE', 'DEBUG', 'ENV', 'SECRET_KEY', 'ALLOWED_HOSTS', 'DATABASE_URL', 'EMAIL_', 'SECURE_',
     'SESSION_COOKIE_', 'CSRF_', 'USE_X_', 'BRAND_',
+    'LOG', 'SENTRY_', 'USE_SENTRY', 'CELERY_',
 )
 DEPLOYED = ['development', 'production']
 REQUIRED = {
@@ -187,3 +188,52 @@ def test_test_settings_read_the_database_url():
     database = load_settings('settings.DATABASES["default"]["ENGINE"]', 'test', **REQUIRED)
 
     assert database == 'django.db.backends.postgresql'
+
+
+def logging_handlers(**variables):
+    expression = '[sorted(settings.LOGGING["handlers"]), settings.LOGGING["loggers"]["apps"]["handlers"]]'
+    return load_settings(expression, 'production', **REQUIRED, **variables)
+
+
+def test_logs_go_only_to_the_console_by_default(tmp_path):
+    folder = tmp_path / 'logs'
+
+    assert logging_handlers(LOGS_ROOT=str(folder)) == [['console'], ['console']]
+    assert not folder.exists()
+
+
+def test_file_logging_creates_its_folder(tmp_path):
+    folder = tmp_path / 'logs'
+
+    assert logging_handlers(LOG_TO_FILE='on', LOGS_ROOT=str(folder)) == [['console', 'file'], ['console', 'file']]
+    assert folder.is_dir()
+
+
+def sentry_options(**variables):
+    names = ('release', 'sample_rate', 'traces_sample_rate', 'data_collection')
+    expression = (
+        '(lambda client: {**{name: client.options[name] for name in %r}, '
+        '"integrations": sorted(client.integrations)})(__import__("sentry_sdk").get_client())' % (names,)
+    )
+    dsn = 'http://key@127.0.0.1:9/1'
+    return load_settings(expression, 'production', **REQUIRED, USE_SENTRY='on', SENTRY_DSN=dsn, **variables)
+
+
+def test_sentry_covers_celery_and_sends_no_personal_data_by_default():
+    options = sentry_options()
+
+    assert {'celery', 'django'} <= set(options['integrations'])
+    assert (options['sample_rate'], options['traces_sample_rate']) == (1.0, None)
+    data = options['data_collection']
+    assert not any(data[name] for name in ('user_info', 'http_bodies', 'stack_frame_variables', 'queues'))
+    assert data['cookies']['mode'] == data['url_query_params']['mode'] == 'off'
+
+
+def test_sentry_options_come_from_the_environment():
+    options = sentry_options(
+        SENTRY_RELEASE='shop@1.2.0', SENTRY_SAMPLE_RATE='0.5', SENTRY_TRACES_SAMPLE_RATE='0.1', SENTRY_SEND_PII='on',
+    )
+
+    assert options['release'] == 'shop@1.2.0'
+    assert (options['sample_rate'], options['traces_sample_rate']) == (0.5, 0.1)
+    assert options['data_collection']['user_info'] is True

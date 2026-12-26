@@ -7,7 +7,7 @@ RUN = uv run $(if $(wildcard .env),--env-file .env)
 endif
 MANAGE = $(RUN) python manage.py
 
-.PHONY: install migrate makemigrations runserver prod-server celery prod-celery test-celery shell createsuperuser static test coverage lint fix hooks rename messages compilemessages
+.PHONY: install migrate makemigrations runserver prod-server celery prod-celery prod-beat test-celery shell createsuperuser static test coverage lint fix hooks rename messages compilemessages
 
 install:
 	uv sync
@@ -30,6 +30,10 @@ celery:
 
 prod-celery:
 	$(RUN) celery -A conf worker -l info
+
+# Queues the scheduled tasks. Run only one
+prod-beat:
+	$(RUN) celery -A conf beat -l info
 
 test-celery:
 	$(MANAGE) test_celery
