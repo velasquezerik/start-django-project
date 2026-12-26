@@ -1,5 +1,6 @@
 import subprocess
 import sys
+from pathlib import Path
 
 import pytest
 
@@ -24,6 +25,33 @@ def start():
         process.kill()
         process.wait()
         process.stdout.close()
+
+
+def test_beat_schedule_is_in_a_private_folder(monkeypatch):
+    started, exit_handlers = [], []
+
+    class Worker:
+        def __init__(self, command):
+            folder = Path(command[command.index('--schedule') + 1]).parent
+            started.append((folder, folder.stat().st_mode & 0o777))
+
+        def wait(self):
+            pass
+
+    monkeypatch.setattr(celery_autoreload.subprocess, 'Popen', Worker)
+    monkeypatch.setattr(celery_autoreload.atexit, 'register', lambda *handler: exit_handlers.append(handler))
+    monkeypatch.setattr(celery_autoreload.celery_app.loader, 'import_default_modules', lambda: None)
+
+    celery_autoreload.run_worker()
+    celery_autoreload.run_worker()
+
+    (first, mode), (second, _) = started
+    assert first != second
+    assert mode == 0o700
+    for function, *args in exit_handlers:
+        if not args:
+            function()
+    assert not first.exists() and not second.exists()
 
 
 @pytest.mark.parametrize('code', [SLEEP, IGNORE_SIGTERM])

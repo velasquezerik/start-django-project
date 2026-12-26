@@ -14,6 +14,9 @@ try:
     from .base import *  # noqa: E402
 finally:
     environ.Env.ENVIRON = os.environ
+# Celery reads these itself, over the settings
+os.environ.pop('CELERY_BROKER_URL', None)
+os.environ.pop('CELERY_RESULT_BACKEND', None)
 
 SECRET_KEY = 'insecure-key-for-tests-only'
 # Fast and unsafe: the tests create users and sign in many times

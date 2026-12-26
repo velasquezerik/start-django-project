@@ -20,10 +20,10 @@ Settings are in `conf/settings/` and are read from environment variables with [d
 The settings file does not read `.env` itself:
 
 - The `make` targets that run Django load `.env` (`make test` does not).
-- Docker Compose loads `.env`, then `.env.docker`, which wins.
+- Docker Compose loads `.env` in development and `.env.production` in production. The variables set in the Compose file win over both.
 - A bare `uv run python manage.py ...` sees only your shell. Add `--env-file .env` after `uv run` to load the file.
 
-Start them from `.env.example` and `.env.docker.example`. Both files are ignored by Git. Booleans accept `on` and `off`; lists are comma-separated.
+Start them from `.env.example` and `.env.production.example`. The copies are ignored by Git. Booleans accept `on` and `off`; lists are comma-separated.
 
 ## Django
 
@@ -86,6 +86,9 @@ If `EMAIL_BACKEND` is set, it wins over the default of the settings module. With
 | --- | --- | --- |
 | `CELERY_BROKER_URL` | `redis://cache` | `cache` is the Redis host name inside Docker |
 | `CELERY_TASK_ALWAYS_EAGER` | `off` | Run tasks immediately, in the calling process |
+| `CELERY_RESULT_BACKEND` | unset | Where [return values](celery.md#results) are kept, such as `redis://cache/1`. Compose sets it |
+| `CELERY_TASK_SOFT_TIME_LIMIT` | `300` | Seconds before a task gets `SoftTimeLimitExceeded` |
+| `CELERY_TASK_TIME_LIMIT` | `360` | Seconds before a task is killed |
 
 ## Files
 
@@ -100,9 +103,14 @@ If `EMAIL_BACKEND` is set, it wins over the default of the settings module. With
 
 | Name | Default | Description |
 | --- | --- | --- |
-| `LOGS_ROOT` | `logs/` | Folder for `django.log` |
+| `LOG_TO_FILE` | `off` | Also write the logs to a file |
+| `LOGS_ROOT` | `logs/` | Folder for `django.log`, used with `LOG_TO_FILE` |
 | `USE_SENTRY` | `off` | Send errors to Sentry |
 | `SENTRY_DSN` | none | Required when `USE_SENTRY` is on |
+| `SENTRY_RELEASE` | none | Version of the code |
+| `SENTRY_SAMPLE_RATE` | `1.0` | Share of errors sent, from 0 to 1 |
+| `SENTRY_TRACES_SAMPLE_RATE` | unset | Share of requests and tasks traced; unset turns tracing off |
+| `SENTRY_SEND_PII` | `off` | Send [personal data](logging-and-sentry.md#personal-data) |
 
 ## Accounts (django-allauth)
 

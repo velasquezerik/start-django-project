@@ -1,49 +1,65 @@
+# The last stage, production, is what `docker build` gives by default.
+# Compose builds the dev stage.
+
 # uv, as a stage of its own so that Dependabot sees its version
 FROM ghcr.io/astral-sh/uv:0.14.0 AS uv
 
-# Pull base image
-FROM python:3.14
+# What both images share
+FROM python:3.14.11-slim-trixie AS base
 
-# set default environment variables
 ENV PYTHONFAULTHANDLER=1 \
   PYTHONDONTWRITEBYTECODE=1 \
   PYTHONUNBUFFERED=1 \
   PYTHONHASHSEED=random \
   LANG=C.UTF-8 \
   IN_DOCKER=1 \
-  UV_PYTHON_DOWNLOADS=never \
-  UV_PROJECT_ENVIRONMENT=/home/user/venv \
   PATH=/home/user/venv/bin:$PATH
 
-# Create user
 RUN groupadd user && useradd --create-home --home-dir /home/user -g user user
 
-# Install system dependencies
-RUN apt-get update && apt-get install python3-dev gcc build-essential libpq-dev git -y
-
-# Needed for SAML support
-RUN  apt-get -y install libxml2-dev libxmlsec1-dev libxmlsec1-openssl
-
-# Install uv
-COPY --from=uv /uv /uvx /bin/
-
-# Set work directory
 WORKDIR /home/user/app/
 
-# Install python dependencies, outside the code folder so that mounting the
-# source over it keeps them
+# The runtime dependencies, outside the code folder so that mounting the source
+# over it keeps them
+FROM base AS dependencies
+
+ENV UV_PYTHON_DOWNLOADS=never \
+  UV_PROJECT_ENVIRONMENT=/home/user/venv \
+  UV_COMPILE_BYTECODE=1 \
+  UV_LINK_MODE=copy
+
+COPY --from=uv /uv /uvx /bin/
 COPY pyproject.toml uv.lock .python-version /home/user/app/
+RUN uv sync --locked --no-dev
+
+# Development: adds make, uv and the development dependencies
+FROM dependencies AS dev
+
+RUN apt-get update \
+  && apt-get install --no-install-recommends -y make \
+  && rm -rf /var/lib/apt/lists/*
 RUN uv sync --locked
 
-# Create dynamic directories
-RUN mkdir /home/user/app/logs
-RUN mkdir /home/user/app/media
-
 COPY . /home/user/app/
+# The only folders the app writes to
+RUN mkdir -p logs media && chown user:user logs media
 
 USER user
 
 EXPOSE 8000
 
-# CMD python manage.py runserver 0.0.0.0:8000
-# CMD gunicorn conf.wsgi:application --log-file - -bind 0.0.0.0:8000 --reload
+# Production: the code and the runtime dependencies, with no build tools
+FROM base AS production
+
+COPY --from=dependencies /home/user/venv /home/user/venv
+COPY . /home/user/app/
+# The only folders the app writes to, the last one for Celery Beat
+RUN mkdir -p logs media /home/user/beat && chown user:user logs media /home/user/beat
+
+USER user
+
+EXPOSE 8000
+
+# Gunicorn reads the number of workers from WEB_CONCURRENCY. Its heartbeat
+# files go in memory, as a slow container disk can stall the workers
+CMD ["gunicorn", "conf.wsgi:application", "--bind", "0.0.0.0:8000", "--worker-tmp-dir", "/dev/shm", "--access-logfile", "-"]

@@ -46,6 +46,8 @@ def edits(name, slug):
     yield 'pyproject.toml', r'(?m)^(description = )".*"$', rf'\g<1>{quoted}', True
     yield 'docker-compose.yml', r'(?m)^(  web:\n    image: ).+$', rf'\g<1>{slug}-web', False
     yield 'docker-compose.yml', r'(?m)^(  worker:\n    image: ).+$', rf'\g<1>{slug}-worker', False
+    yield 'docker-compose.prod.yml', r'(?m)^(name: ).+$', rf'\g<1>{slug}-prod', False
+    yield 'docker-compose.prod.yml', r'(?m)^(  image: ).+$', rf'\g<1>{slug}', False
     yield 'conf/settings/base.py', r"(?m)^(BRAND_NAME = env\('BRAND_NAME', default=).*\)$", rf'\g<1>{quoted})', True
     yield 'README.md', r'\A# .*', rf'# {text}', False
 

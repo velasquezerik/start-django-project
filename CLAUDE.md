@@ -32,7 +32,7 @@ uv run pytest tests/test_smoke.py::test_public_pages   # single test (or -k <exp
 make lint                            # ruff check, max line length 120
 make fix                             # ruff check --fix, includes import order
 
-docker compose up                    # web (:8000), worker, redis
+docker compose up                    # web (:8000), worker, db, redis
 ```
 
 `make` targets that run Django load `.env`; `make test` does not. pytest always uses `conf.settings.test`, which ignores every environment variable but `DATABASE_URL` and `ENV`, so tests use the defaults in `base` (SQLite). Put an app's tests in `apps/<name>/tests/` and project tests in `tests/`.
@@ -45,7 +45,7 @@ Dependencies live in `pyproject.toml` and `uv.lock`. The Docker environment is a
 
 - Settings live in `conf/settings/` (`base`, `local`, `development`, `test`, `production`) and are read from environment variables through `django-environ`. New settings should follow that pattern and be documented in `docs/configuration.md`. `README.md` is the overview and quick start; per-topic guides are in `docs/`.
 - The settings file does not read `.env` itself. It is loaded by the `make` targets or by Compose's `env_file`, so a bare `python manage.py` sees only the shell environment and falls back to defaults (`conf.settings.production`, `DEBUG` off), and production refuses to start without `SECRET_KEY`, `ALLOWED_HOSTS` and `DATABASE_URL`.
-- Docker loads `.env` and then `.env.docker`, which overrides `DATABASE_URL` to reach PostgreSQL on the host machine. There is no database service in Compose.
+- Compose loads `.env`, and its `environment` block overrides the database and Celery variables to use the `db` and `redis` services.
 - `DJANGO_SETTINGS_MODULE` selects the behaviour; `local` and `development` add `django_extensions` and the `/error/<code>/` preview routes. `ENV` is only a label.
 - pytest is configured in `pyproject.toml`; Ruff in `pyproject.toml`.
 - Email is configured with `MAILERS`. Do not add `EMAIL_*` settings; Django 6.1 deprecates them and rejects them alongside `MAILERS`.
@@ -60,9 +60,10 @@ Dependencies live in `pyproject.toml` and `uv.lock`. The Docker environment is a
 - **Templates**: pages use AdminLTE 4 (Bootstrap 5, from CDN with integrity hashes); the Django admin keeps its own style. allauth is restyled by overriding it in `templates/`: `base.html` → `allauth/layouts/{entrance,manage}.html` → allauth's own `account/base_*.html` and `usersessions/base_manage.html`. allauth pages render widgets through `{% element %}` tags, so change their appearance in `templates/allauth/elements/` instead of editing each page.
 - **HTMX**: htmx 2 from CDN and `django-htmx` (`request.htmx`). `<body>` sends the CSRF token in `hx-headers`. Return fragments with template partials (`template.html#name`); the example is `apps.misc.views.greeting`.
 - **Translations**: `LocaleMiddleware` picks English or Spanish from the browser, and the top bar selector overrides it. Mark new text with `{% translate %}` or `gettext_lazy`, add the Spanish to `locale/es/LC_MESSAGES/django.po`, then run `make messages` and `make compilemessages` and commit both `.po` and `.mo` (the image has no gettext). `500.html` is deliberately plain English HTML.
-- **Celery**: the app is defined in `conf/celery.py` and reads `CELERY_*` settings; tasks go in `<app>/tasks.py` with `@shared_task`. `conf/__init__.py` imports the app so that `.delay()` in the web process uses these settings.
+- **Celery**: the app is defined in `conf/celery.py` and reads `CELERY_*` settings; tasks go in `<app>/tasks.py` with `@shared_task`. `conf/__init__.py` imports the app so that `.delay()` in the web process uses these settings. Scheduled tasks go in `CELERY_BEAT_SCHEDULE`; only one Beat process may run.
 
 ## Docker notes
 
-- `web` runs `make migrate runserver`; `worker` runs `make celery`.
-- `nginx/default.conf` is not used by `docker-compose.yml` (despite the README listing an nginx service), and its `/code/static` path does not match the image's `/home/user/app`.
+- `docker-compose.yml` is for development: `web` runs `make migrate runserver`, `worker` runs `make celery`.
+- `docker-compose.prod.yml` stands alone, reads `.env.production` and runs migrations as a one-off `migrate` service. Keep image versions pinned and in step in both files.
+- The `Dockerfile` default stage, `production`, has no `make`, uv or development dependencies and runs Gunicorn. Compose builds the `dev` stage.
