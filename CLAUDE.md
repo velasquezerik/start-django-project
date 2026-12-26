@@ -27,6 +27,7 @@ This repository is meant to be the foundation for all of the owner's Django web 
 uv sync                              # install dependencies into .venv
 make runserver                       # also: migrate, makemigrations, celery, prod-celery, test-celery, shell
 make test                            # pytest
+make coverage                        # pytest with a coverage report
 uv run pytest tests/test_smoke.py::test_public_pages   # single test (or -k <expr>)
 make lint                            # ruff check, max line length 120
 make fix                             # ruff check --fix, includes import order
@@ -34,7 +35,7 @@ make fix                             # ruff check --fix, includes import order
 docker compose up                    # web (:8000), worker, redis
 ```
 
-`make` targets that run Django load `.env`; `make test` does not, so tests use the settings defaults (SQLite). pytest always uses `conf.settings.test`.
+`make` targets that run Django load `.env`; `make test` does not. pytest always uses `conf.settings.test`, which ignores every environment variable but `DATABASE_URL` and `ENV`, so tests use the defaults in `base` (SQLite). Put an app's tests in `apps/<name>/tests/` and project tests in `tests/`.
 
 `make celery` runs `celery_autoreload`, for development only. `make prod-celery` runs a plain worker.
 

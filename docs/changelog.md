@@ -2,6 +2,15 @@
 
 ## Pending
 
+## 2026-12-26 · test/coverage-and-docs
+
+- Add `docs/testing.md`: what each test file covers, how to run the tests locally and in Docker, and how to add one. The test list moves there from the roadmap (TEST-1).
+- Add `tests/test_accounts.py`: password reset and change, email change, ending other sessions, wrong password and rate limits (TEST-4).
+- Move the error page tests to `tests/test_error_pages.py`, and check that 403 and 500 are served when a request fails, and that `500.html` renders with no context (TEST-7).
+- Add `400.html` and `403_csrf.html` in the style of the other error pages, with Spanish text and previews at `/error/400/` and `/error/403-csrf/`.
+- Add coverage reporting with `pytest-cov` (`make coverage`), and run the tests in CI on SQLite, with coverage, and on PostgreSQL 17 (TEST-8). Run `uv sync` and rebuild the Docker image.
+- Move app tests into `apps/users/tests/` and `apps/misc/tests/`, make the test settings ignore environment variables other than `DATABASE_URL` and `ENV`, hash test passwords with MD5 so the run is much faster, and remove the placeholder test (TEST-9).
+
 ## 2026-12-26 · chore/ruff-dependabot
 
 - Replace flake8 and isort with Ruff, configured in `pyproject.toml` (`setup.cfg` is removed), with `make fix` instead of `make isort`. Add pre-commit hooks (`make hooks`), run them in CI, and set the `.editorconfig` line length to 120 (DX-2). Run `uv sync`.

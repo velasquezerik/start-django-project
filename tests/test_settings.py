@@ -174,3 +174,16 @@ def test_brand_color_must_be_a_hex_color():
 
     assert process.returncode != 0
     assert 'BRAND_COLOR must look like' in process.stderr
+
+
+def test_test_settings_ignore_the_environment():
+    expression = '[settings.ACCOUNT_EMAIL_VERIFICATION, settings.CELERY_TASK_ALWAYS_EAGER, settings.DEBUG]'
+    variables = {'ACCOUNT_EMAIL_VERIFICATION': 'none', 'CELERY_TASK_ALWAYS_EAGER': 'on', 'DEBUG': 'on'}
+
+    assert load_settings(expression, 'test', **variables) == ['mandatory', False, False]
+
+
+def test_test_settings_read_the_database_url():
+    database = load_settings('settings.DATABASES["default"]["ENGINE"]', 'test', **REQUIRED)
+
+    assert database == 'django.db.backends.postgresql'

@@ -32,38 +32,19 @@ The findings come from reading the code (December 2026). The twelve-factor audit
 
 ## Tests
 
-### What exists
-
-| Test | Checks |
-| --- | --- |
-| `test_public_pages` | Home, sign in, sign up and password reset respond |
-| `test_signup_verify_and_login` | Sign up, confirm the email, sign in |
-| `test_authenticated_pages` | Account and admin pages respond for a superuser |
-| `test_admin_login_goes_through_allauth` | Admin login redirects to allauth |
-| `test_celery_uses_django_settings` | Celery reads Django's settings and the sample task runs |
-| `tests/test_admin.py` | Creating and editing users in the admin, roles and email changes |
-| `tests/test_settings.py` | Each settings module loads; email, debugging extras, required variables and HTTPS defaults |
-| `tests/test_celery_autoreload.py` | Reloading stops only the worker it started |
-| `test_logout_needs_a_post` | Following a link does not sign the user out |
-| `tests/test_forms.py` | Each kind of form field keeps its state, shows its errors and never repeats a password |
-| `tests/test_pages.py` | Page titles, the language attribute, the favicon and user names |
-| `tests/test_users.py` | Creating users and superusers, and required, case-insensitive emails |
-| `tests/test_email.py` | Development emails keep links unbroken |
-| `apps/misc/tests.py` | Placeholder that tests nothing about the project |
-
-Run them with `make test`. See [Development](development.md#tests) for running a single test.
+What each test file covers, and how to run the tests, is in [Testing](testing.md).
 
 ### What to add
 
-- [ ] **TEST-1 (P2)** Document the tests in `docs/testing.md`: what each covers, how to run them locally and in Docker, and how to add one.
+- [x] **TEST-1 (P2)** Document the tests in `docs/testing.md`: what each covers, how to run them locally and in Docker, and how to add one.
 - [x] **TEST-2 (P2)** User model and manager: create user, create superuser, missing email, duplicate email.
 - [x] **TEST-3 (P2)** Admin: create and edit a user, assign groups and permissions.
-- [ ] **TEST-4 (P2)** Accounts: password reset from start to end, password change, email change, ending other sessions, wrong password, rate limiting.
+- [x] **TEST-4 (P2)** Accounts: password reset from start to end, password change, email change, ending other sessions, wrong password, rate limiting.
 - [x] **TEST-5 (P2)** Configuration: each environment loads, and production refuses to start without its required variables.
 - [ ] **TEST-6 (P2)** Storage: local, S3 and Google Cloud Storage are selected correctly, without network calls.
-- [ ] **TEST-7 (P3)** Error pages, including `500.html` rendered with no context.
-- [ ] **TEST-8 (P3)** Coverage reporting with `pytest-cov`, and tests against PostgreSQL as well as SQLite.
-- [ ] **TEST-9 (P3)** Organize tests per app, give them their own test settings and remove the placeholder.
+- [x] **TEST-7 (P3)** Error pages, including `500.html` rendered with no context.
+- [x] **TEST-8 (P3)** Coverage reporting with `pytest-cov`, and tests against PostgreSQL as well as SQLite.
+- [x] **TEST-9 (P3)** Organize tests per app, give them their own test settings and remove the placeholder.
 
 ## Settings and environment variables
 
@@ -153,7 +134,7 @@ Audit against [The Twelve-Factor App](https://12factor.net/), from reading the c
 | VII. Port binding | Mostly met | Gunicorn serves HTTP itself, but the port is fixed at 8000 | FAC-5 |
 | VIII. Concurrency | Partly met | Web and worker are separate, but their process counts cannot be configured | FAC-6, PROD-2 |
 | IX. Disposability | Not met | Tasks have no policy for interruption | FAC-7, FAC-8 |
-| X. Dev/prod parity | Partly met | SQLite can stand in for PostgreSQL, tasks can run without a broker, and image versions float. CI (DX-1) tests only on SQLite | FAC-9, PROD-2, TEST-8 |
+| X. Dev/prod parity | Partly met | SQLite can stand in for PostgreSQL, tasks can run without a broker, and image versions float. Development and the CI `migrations` job still use SQLite | FAC-9, PROD-2, TEST-8 |
 | XI. Logs | Not met | The app writes and rotates its own log file in every environment, and fails to start without the folder | PROD-5 |
 | XII. Admin processes | Mostly met | Management commands use the same code and settings, but migrations run as part of starting the web server | FAC-4 |
 

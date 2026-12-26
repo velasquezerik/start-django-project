@@ -26,7 +26,9 @@ if settings.DEBUG:
 
 if settings.ERROR_PAGE_PREVIEWS:
     urlpatterns += [
+        path("error/400/", TemplateView.as_view(template_name="400.html")),
         path("error/403/", TemplateView.as_view(template_name="403.html")),
+        path("error/403-csrf/", TemplateView.as_view(template_name="403_csrf.html")),
         path("error/404/", TemplateView.as_view(template_name="404.html")),
         path("error/429/", TemplateView.as_view(template_name="429.html")),
         path("error/500/", TemplateView.as_view(template_name="500.html")),
