@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: start-django-project\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 13:19+0000\n"
+"POT-Creation-Date: 2026-12-26 13:07+0000\n"
 "Language: es\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -67,17 +67,42 @@ msgstr "Inicio"
 msgid "Welcome to your new project."
 msgstr "Te damos la bienvenida a tu nuevo proyecto."
 
+#: templates/partials/confirm_dialog.html
+msgid "Please confirm"
+msgstr "Confirma la acción"
+
+#: templates/partials/confirm_dialog.html templates/partials/messages.html
+msgid "Close"
+msgstr "Cerrar"
+
+#: templates/partials/confirm_dialog.html
+msgid "Cancel"
+msgstr "Cancelar"
+
+#: templates/partials/confirm_dialog.html
+msgid "Confirm"
+msgstr "Confirmar"
+
+#: templates/partials/htmx_example.html
+msgid "HTMX example"
+msgstr "Ejemplo de HTMX"
+
+#: templates/partials/htmx_example.html
+msgid "Your name"
+msgstr "Tu nombre"
+
+#: templates/partials/htmx_example.html
+msgid "Greet"
+msgstr "Saludar"
+
+#: templates/partials/htmx_example.html
+#, python-format
+msgid "Hello, %(name)s!"
+msgstr "¡Hola, %(name)s!"
+
 #: templates/partials/navbar.html
 msgid "Toggle navigation"
 msgstr "Mostrar u ocultar la navegación"
-
-#: templates/partials/navbar.html
-msgid "Manage Account"
-msgstr "Administrar cuenta"
-
-#: templates/partials/navbar.html
-msgid "Sign Out"
-msgstr "Cerrar sesión"
 
 #: templates/partials/navbar.html
 msgid "Sign In"
@@ -86,6 +111,26 @@ msgstr "Iniciar sesión"
 #: templates/partials/navbar.html
 msgid "Sign Up"
 msgstr "Registrarse"
+
+#: templates/partials/preferences.html
+msgid "Theme"
+msgstr "Tema"
+
+#: templates/partials/preferences.html
+msgid "Light"
+msgstr "Claro"
+
+#: templates/partials/preferences.html
+msgid "Dark"
+msgstr "Oscuro"
+
+#: templates/partials/preferences.html
+msgid "Automatic"
+msgstr "Automático"
+
+#: templates/partials/preferences.html
+msgid "Language"
+msgstr "Idioma"
 
 #: templates/partials/sidebar.html
 msgid "Home"
@@ -104,13 +149,33 @@ msgid "Change Password"
 msgstr "Cambiar contraseña"
 
 #: templates/partials/sidebar.html
-msgid "Third-Party Accounts"
-msgstr "Cuentas de terceros"
-
-#: templates/partials/sidebar.html
-msgid "Two-Factor Authentication"
-msgstr "Autenticación en dos pasos"
-
-#: templates/partials/sidebar.html
 msgid "Sessions"
 msgstr "Sesiones"
+
+#: templates/partials/sidebar.html
+msgid "Administration"
+msgstr "Administración"
+
+#: templates/partials/sidebar.html templates/partials/user_menu.html
+msgid "Admin site"
+msgstr "Sitio de administración"
+
+#: templates/partials/sidebar.html
+msgid "Users"
+msgstr "Usuarios"
+
+#: templates/partials/sidebar.html
+msgid "Groups"
+msgstr "Grupos"
+
+#: templates/partials/user_menu.html
+msgid "User menu"
+msgstr "Menú de usuario"
+
+#: templates/partials/user_menu.html
+msgid "Manage Account"
+msgstr "Administrar cuenta"
+
+#: templates/partials/user_menu.html
+msgid "Sign Out"
+msgstr "Cerrar sesión"

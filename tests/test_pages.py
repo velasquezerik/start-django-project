@@ -48,13 +48,16 @@ def test_navigation_bar_follows_the_session(db, client, django_user_model):
     assert 'Sign Out' in signed_in and 'Sign In' not in signed_in
 
 
-def test_messages_partial_draws_each_message_as_an_alert():
+def test_messages_partial_draws_each_message_as_a_toast():
     messages = [Message(constants.SUCCESS, 'Saved it'), Message(constants.ERROR, 'Broke it')]
     page = render_to_string('partials/messages.html', {'messages': messages})
 
     assert 'Saved it' in page and 'Broke it' in page
-    assert page.count('class="alert') == 2
-    assert 'alert' not in render_to_string('partials/messages.html', {'messages': []})
+    assert page.count('class="toast show') == 2
+    assert 'text-bg-success' in page and 'text-bg-danger' in page
+    # Errors stay until closed
+    assert page.count('data-bs-autohide="false"') == 1
+    assert 'class="toast show' not in render_to_string('partials/messages.html', {'messages': []})
 
 
 def test_home_page_shows_messages(db, client, django_user_model):
@@ -115,4 +118,4 @@ def test_sign_in_pages_have_no_app_shell(db, client):
 def test_assets_are_pinned_with_integrity_hashes():
     source = Path(settings.BASE_DIR, 'templates', 'base.html').read_text()
 
-    assert source.count('https://cdn.jsdelivr.net/') == source.count('integrity="sha384-') == 5
+    assert source.count('https://cdn.jsdelivr.net/') == source.count('integrity="sha384-') == 6

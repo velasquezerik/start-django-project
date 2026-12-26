@@ -5,15 +5,19 @@ from django.contrib import admin
 from django.urls import include, path
 from django.views.generic import TemplateView
 
+from apps.misc.views import greeting
+
 if settings.ADMIN_LOGIN_USING_ALLAUTH:
     admin.autodiscover()
     admin.site.login = secure_admin_login(admin.site.login)
 
 urlpatterns = [
     path("", TemplateView.as_view(template_name="index.html")),
+    path("examples/greeting/", greeting, name="greeting"),
     path('accounts/', include('allauth.urls')),
     path("admin/", admin.site.urls),
-    # path("i18n/", include("django.conf.urls.i18n")),
+    # set_language, for the language selector
+    path("i18n/", include("django.conf.urls.i18n")),
 ]
 
 if settings.DEBUG:

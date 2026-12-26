@@ -2,6 +2,15 @@
 
 ## Pending
 
+## 2026-12-26 · feat/htmx-and-ui
+
+- Add a light, dark or automatic theme selector, using AdminLTE's color mode (UI-11).
+- Add an English and Spanish selector posting to `set_language`, with the choice kept for a year (UI-12).
+- Show messages as toasts, and add a confirmation dialog used with `data-confirm` or `hx-confirm` (UI-14).
+- Add a user menu to the top bar, replacing the account and sign-out buttons, and an Administration section to the side menu for staff, with entries shown by permission (UI-13). The profile link waits for FEAT-3.
+- Remove the navbar and sidebar links to social accounts and two-factor authentication, which are not installed, and their Spanish strings. SEC-4 and FEAT-1 add the links back (UI-3).
+- Add HTMX 2.0.11, from jsDelivr with an integrity hash, and `django-htmx`: `<body>` sends the CSRF token with htmx requests, and the home page has one example that posts a form and swaps in a template partial (UI-1, UI-2). Run `uv sync` and rebuild the Docker image for the new dependency.
+
 ## 2026-12-24 · feat/brand-settings
 
 - Add `BRAND_NAME`, `BRAND_LOGO`, `BRAND_FAVICON` and `BRAND_COLOR`, so each project can set its brand in one place. The default name is now "Start Django" everywhere, including the admin, and `make rename` changes it in `conf/settings/base.py` (UI-10).

@@ -47,7 +47,11 @@ Changing a user's email in the admin replaces the address they sign in with. The
 
 ## Groups and permissions
 
-Groups appear under the users section of the admin. Use them as roles: create a group, give it permissions and add users. The template defines no groups of its own. In code:
+Groups appear under the users section of the admin. Use them as roles: create a group, give it permissions and add users. The template defines no groups of its own.
+
+The side menu (`templates/partials/sidebar.html`) shows staff an Administration section, with Users and Groups only for those with permission to see them. Guard new entries the same way, with `perms.<app>.<codename>`. Hiding a link does not protect the page, so the view must check the permission too. The user menu in the top bar (`templates/partials/user_menu.html`) has the account and sign-out links, and the admin for staff.
+
+In code:
 
 ```python
 from django.contrib.auth.decorators import permission_required

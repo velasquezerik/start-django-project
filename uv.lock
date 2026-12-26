@@ -334,6 +334,19 @@ wheels = [
 ]
 
 [[package]]
+name = "django-htmx"
+version = "1.29.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "asgiref" },
+    { name = "django" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/66/cc/b0619004ed73a4a2bfa50d14b00a8228407b01994df73613584523ab3056/django_htmx-1.29.0.tar.gz", hash = "sha256:337dfa35b8da13fd68bf968f2b9cc9a4144a4e71f06c204d7ff10f7343988102", size = 204340, upload-time = "2026-08-05T23:42:09.457Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/ec/72/1f5f35d719b355e5c051378ae4859586f59c9db08708f02fea358376c130/django_htmx-1.29.0-py3-none-any.whl", hash = "sha256:0ec5be1645ed71e6787bd75e0250624f00274ac3bb1730f07b6629a95688929b", size = 224954, upload-time = "2026-08-05T23:42:08.142Z" },
+]
+
+[[package]]
 name = "django-storages"
 version = "1.14.6"
 source = { registry = "https://pypi.org/simple" }
@@ -812,6 +825,7 @@ dependencies = [
     { name = "django" },
     { name = "django-allauth" },
     { name = "django-environ" },
+    { name = "django-htmx" },
     { name = "django-storages", extra = ["google"] },
     { name = "gunicorn" },
     { name = "psycopg", extra = ["binary"] },
@@ -833,6 +847,7 @@ requires-dist = [
     { name = "django", specifier = ">=6.1,<6.2" },
     { name = "django-allauth", specifier = ">=65.23.2" },
     { name = "django-environ", specifier = ">=0.14.0" },
+    { name = "django-htmx", specifier = ">=1.29.0" },
     { name = "django-storages", extras = ["google"], specifier = ">=1.14.4" },
     { name = "gunicorn", specifier = ">=23.0.0" },
     { name = "psycopg", extras = ["binary"], specifier = ">=3.3" },

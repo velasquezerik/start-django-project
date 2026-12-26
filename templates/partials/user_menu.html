@@ -1,0 +1,27 @@
+{% load i18n %}
+<div class="dropdown">
+    <button type="button"
+            class="btn btn-sm btn-outline-secondary dropdown-toggle"
+            data-bs-toggle="dropdown"
+            aria-expanded="false"
+            aria-label="{% translate 'User menu' %}">
+        <i class="bi bi-person-circle" aria-hidden="true"></i>
+        <span class="d-none d-sm-inline ms-1">{{ user.get_short_name|default:user.email }}</span>
+    </button>
+    <ul class="dropdown-menu dropdown-menu-end">
+        <li class="px-3 py-1">
+            {% if user.get_full_name %}<div class="fw-semibold">{{ user.get_full_name }}</div>{% endif %}
+            <div class="small text-body-secondary">{{ user.email }}</div>
+        </li>
+        <li><hr class="dropdown-divider"></li>
+        {% url 'account_email' as email_url_ %}
+        {% if email_url_ %}
+            <li><a class="dropdown-item" href="{{ email_url_ }}">{% translate "Manage Account" %}</a></li>
+        {% endif %}
+        {% if user.is_staff %}
+            <li><a class="dropdown-item" href="{% url 'admin:index' %}">{% translate "Admin site" %}</a></li>
+        {% endif %}
+        <li><hr class="dropdown-divider"></li>
+        <li><a class="dropdown-item text-danger" href="{% url 'account_logout' %}">{% translate "Sign Out" %}</a></li>
+    </ul>
+</div>

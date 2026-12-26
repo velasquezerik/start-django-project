@@ -1,0 +1,53 @@
+{% load i18n %}
+{# Theme: adminlte.js handles data-bs-theme-value, remembers the choice and marks it #}
+<div class="dropdown">
+    <button type="button"
+            class="btn btn-sm btn-outline-secondary"
+            data-bs-toggle="dropdown"
+            aria-expanded="false"
+            aria-label="{% translate 'Theme' %}">
+        <i class="bi bi-sun-fill" data-lte-theme-icon="light" aria-hidden="true"></i>
+        <i class="bi bi-moon-fill d-none" data-lte-theme-icon="dark" aria-hidden="true"></i>
+        <i class="bi bi-circle-half d-none" data-lte-theme-icon="auto" aria-hidden="true"></i>
+    </button>
+    <ul class="dropdown-menu dropdown-menu-end">
+        <li>
+            <button type="button" class="dropdown-item" data-bs-theme-value="light" aria-pressed="false">
+                <i class="bi bi-sun-fill me-2" aria-hidden="true"></i>{% translate "Light" %}
+            </button>
+        </li>
+        <li>
+            <button type="button" class="dropdown-item" data-bs-theme-value="dark" aria-pressed="false">
+                <i class="bi bi-moon-fill me-2" aria-hidden="true"></i>{% translate "Dark" %}
+            </button>
+        </li>
+        <li>
+            <button type="button" class="dropdown-item" data-bs-theme-value="auto" aria-pressed="false">
+                <i class="bi bi-circle-half me-2" aria-hidden="true"></i>{% translate "Automatic" %}
+            </button>
+        </li>
+    </ul>
+</div>
+{% get_current_language as current_language %}
+{% get_available_languages as available_languages %}
+<div class="dropdown">
+    <button type="button"
+            class="btn btn-sm btn-outline-secondary"
+            data-bs-toggle="dropdown"
+            aria-expanded="false"
+            aria-label="{% translate 'Language' %}">
+        <i class="bi bi-translate" aria-hidden="true"></i>
+    </button>
+    <form class="dropdown-menu dropdown-menu-end" method="post" action="{% url 'set_language' %}">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+        {% for code, name in available_languages %}
+            <button type="submit"
+                    class="dropdown-item{% if code == current_language %} active{% endif %}"
+                    name="language"
+                    value="{{ code }}"
+                    lang="{{ code }}"
+                    {% if code == current_language %}aria-current="true"{% endif %}>{{ name }}</button>
+        {% endfor %}
+    </form>
+</div>

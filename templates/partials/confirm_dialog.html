@@ -1,0 +1,17 @@
+{% load i18n %}
+{# Asks before an action: data-confirm="..." on a form, submit button or link, or hx-confirm with htmx #}
+<div class="modal fade" id="confirm-dialog" tabindex="-1" aria-labelledby="confirm-dialog-title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title fs-5" id="confirm-dialog-title">{% translate "Please confirm" %}</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% translate 'Close' %}"></button>
+            </div>
+            <div class="modal-body" data-confirm-question></div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{% translate "Cancel" %}</button>
+                <button type="button" class="btn btn-danger" data-confirm-accept>{% translate "Confirm" %}</button>
+            </div>
+        </div>
+    </div>
+</div>

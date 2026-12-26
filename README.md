@@ -15,7 +15,7 @@ A starting point for web projects built with Django 6.1 and Python 3.14: email-b
 | Logging and errors | Console and rotating log file, optional Sentry | [Logging and Sentry](docs/logging-and-sentry.md) |
 | Tooling | uv, pytest, flake8, isort, Docker Compose | [Development](docs/development.md), [Docker](docs/docker.md) |
 
-Not included yet: Redis caching, S3 storage, predefined roles, HTMX and a production setup (see [Deployment](docs/deployment.md)).
+Not included yet: Redis caching, S3 storage, predefined roles and a production setup (see [Deployment](docs/deployment.md)).
 
 ## Quick start
 
