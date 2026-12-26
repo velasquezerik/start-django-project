@@ -8,7 +8,6 @@ from django.contrib.messages.storage.base import Message
 from django.contrib.staticfiles import finders
 from django.template.loader import render_to_string
 
-
 ERROR_TITLES = {403: 'Permission denied', 404: 'Page not found', 429: 'Too many requests', 500: 'Server error'}
 
 

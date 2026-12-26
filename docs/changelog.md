@@ -2,6 +2,11 @@
 
 ## Pending
 
+## 2026-12-26 · chore/ruff-dependabot
+
+- Replace flake8 and isort with Ruff, configured in `pyproject.toml` (`setup.cfg` is removed), with `make fix` instead of `make isort`. Add pre-commit hooks (`make hooks`), run them in CI, and set the `.editorconfig` line length to 120 (DX-2). Run `uv sync`.
+- Add monthly Dependabot updates for uv, GitHub Actions, Docker, Docker Compose and pre-commit, and make uv's image a build stage so it is updated too (DX-3).
+
 ## 2026-12-26 · feat/htmx-and-ui
 
 - Add a light, dark or automatic theme selector, using AdminLTE's color mode (UI-11).

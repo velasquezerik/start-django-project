@@ -9,9 +9,8 @@ trim_trailing_whitespace = true
 
 [*.py]
 indent_size = 4
-combine_as_imports = true
-max_line_length = 79
-multi_line_output = 4
+# Keep in step with tool.ruff in pyproject.toml
+max_line_length = 120
 quote_type = single
 
 [*.js]

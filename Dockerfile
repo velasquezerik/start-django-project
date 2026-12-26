@@ -1,3 +1,6 @@
+# uv, as a stage of its own so that Dependabot sees its version
+FROM ghcr.io/astral-sh/uv:0.14.0 AS uv
+
 # Pull base image
 FROM python:3.14
 
@@ -22,7 +25,7 @@ RUN apt-get update && apt-get install python3-dev gcc build-essential libpq-dev 
 RUN  apt-get -y install libxml2-dev libxmlsec1-dev libxmlsec1-openssl
 
 # Install uv
-COPY --from=ghcr.io/astral-sh/uv:0.14.0 /uv /uvx /bin/
+COPY --from=uv /uv /uvx /bin/
 
 # Set work directory
 WORKDIR /home/user/app/
